@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ListaRelatorios from './pages/ListaRelatorios';
 import EditorRelatorio from './pages/EditorRelatorio';
-import { relatorioRepository } from './repositories';
+import { relatorioRepository, pdfRepository } from './repositories';
 
 /**
  * Navegação entre "Meus relatórios" e o editor.
@@ -20,6 +20,7 @@ function App() {
       <EditorRelatorio
         key={tela.id}
         repositorio={relatorioRepository}
+        pdfRepository={pdfRepository}
         id={tela.id}
         novo={tela.novo}
         onVoltar={voltarParaLista}
@@ -30,6 +31,7 @@ function App() {
   return (
     <ListaRelatorios
       repositorio={relatorioRepository}
+      pdfRepository={pdfRepository}
       onAbrir={(id) => setTela({ nome: 'editor', id, novo: false })}
       // O id nasce no navegador: o relatório só vai para o banco no primeiro salvamento
       onNovo={() => setTela({ nome: 'editor', id: crypto.randomUUID(), novo: true })}

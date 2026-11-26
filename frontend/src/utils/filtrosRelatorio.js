@@ -23,6 +23,19 @@ export const deOutrosUsuarios = (userId) => (relatorio) => relatorio.userId !== 
 export const doAutor = (email) =>
   email ? (relatorio) => relatorio.autorEmail === email : () => true;
 
+/** @type {Predicado} */
+export const estaFinalizado = (relatorio) => relatorio.status === 'finalizado';
+
+/**
+ * Separa a lista nas seções da tela. Tudo que não está finalizado conta como
+ * "em andamento" (inclusive status ausente), então nenhum relatório some.
+ * @param {ResumoRelatorio[]} relatorios
+ */
+export const separarPorStatus = (relatorios) => ({
+  emAndamento: relatorios.filter((r) => !estaFinalizado(r)),
+  finalizados: relatorios.filter(estaFinalizado),
+});
+
 /** @param {...Predicado} predicados @returns {Predicado} */
 export const combinar = (...predicados) => (relatorio) => predicados.every((p) => p(relatorio));
 

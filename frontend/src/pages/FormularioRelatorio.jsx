@@ -3,11 +3,12 @@ import InputDinamico from '../components/InputDinamico';
 import DiaBox from '../components/DiaBox';
 import SaveBar from '../components/SaveBar';
 import EmailModal from '../components/EmailModal';
+import PainelComissionamento from '../components/PainelComissionamento';
 import DatePicker from '../components/DatePicker';
 import { useRdoForm } from '../hooks/useRdoForm';
 import { useRelatorioPersistence } from '../hooks/useRelatorioPersistence';
 import { useGeracao } from '../hooks/useGeracao';
-import { GERADORES } from '../services/geradores';
+import { GERADORES, criarGeradorArquivamento } from '../services/geradores';
 import { ESCOPO_PERIODO, recortarPayload, validarCamposDoEscopo } from '../utils/escopoRelatorio';
 import { FUNCIONALIDADES } from '../constants/funcionalidades';
 import styles from './FormularioRelatorio.module.css';
@@ -17,13 +18,16 @@ import styles from './FormularioRelatorio.module.css';
  * @param {{
  *   relatorio: import('../repositories/RelatorioRepository').Relatorio & { id: string },
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
+ *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   onVoltar: () => void,
  * }} props
  */
-function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
+function FormularioRelatorio({ relatorio, repositorio, pdfRepository, onVoltar }) {
   const {
     campos,
     diasDados,
+    comissionamento,
+    setComissionamento,
     erro,
     handleCampoChange,
     handleDiaChange,
@@ -43,9 +47,17 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
     status,
     campos,
     diasDados,
+    comissionamento,
   });
 
-  const geracao = useGeracao(GERADORES);
+  const geracao = useGeracao({
+    ...GERADORES,
+    arquivamento: pdfRepository && criarGeradorArquivamento({
+      relatorioId: relatorio.id,
+      pdfRepository,
+      salvarRelatorio: persistencia.salvar,
+    }),
+  });
   const [emailGerado, setEmailGerado] = useState(null);
   const formRef = useRef(null);
 
@@ -73,6 +85,17 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
     if (email) setEmailGerado(email);
   };
 
+  // Só vira "finalizado" depois que o PDF estiver arquivado: nunca existe
+  // relatório finalizado sem PDF. Reabrir mantém o PDF; refinalizar o sobrescreve.
+  const alternarFinalizado = async () => {
+    if (finalizado || !pdfRepository) {
+      setStatus(finalizado ? 'em_andamento' : 'finalizado');
+      return;
+    }
+    if (!validarCamposDoEscopo(formRef.current, ESCOPO_PERIODO)) return;
+    if (await gerar('arquivamento', ESCOPO_PERIODO)) setStatus('finalizado');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     gerar('pdf', ESCOPO_PERIODO);
@@ -84,7 +107,7 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
     gerandoEmail: geracao.estaGerando('email', data),
     erro: geracao.erroDoEscopo(data),
     onGerarPdf: () => gerarPdf(data),
-    onGerarEmail: () => gerarEmail(data),
+    onGerarEmail: FUNCIONALIDADES.emailIa ? () => gerarEmail(data) : null,
   });
 
   return (
@@ -153,6 +176,15 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
           </section>
         )}
 
+        {FUNCIONALIDADES.comissionamento && (
+          <PainelComissionamento
+            dados={comissionamento}
+            onChange={setComissionamento}
+            projeto={campos.projeto}
+            periodoRdo={campos.dataInicio && campos.dataFim ? `${campos.dataInicio} – ${campos.dataFim}` : ''}
+          />
+        )}
+
         <section className={styles.secaoPeriodo}>
           <h3 className={styles.secaoTitulo}>Relatório de todo o período</h3>
 
@@ -165,14 +197,16 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
               {geracao.estaGerando('pdf', ESCOPO_PERIODO) ? 'Gerando PDF...' : '📄 PDF consolidado'}
             </button>
 
-            <button
-              type="button"
-              className={styles.btnEmail}
-              disabled={geracao.ocupado}
-              onClick={() => gerarEmail(ESCOPO_PERIODO)}
-            >
-              {geracao.estaGerando('email', ESCOPO_PERIODO) ? 'Gerando e-mail...' : '📧 E-mail do período'}
-            </button>
+            {FUNCIONALIDADES.emailIa && (
+              <button
+                type="button"
+                className={styles.btnEmail}
+                disabled={geracao.ocupado}
+                onClick={() => gerarEmail(ESCOPO_PERIODO)}
+              >
+                {geracao.estaGerando('email', ESCOPO_PERIODO) ? 'Gerando e-mail...' : '📧 E-mail do período'}
+              </button>
+            )}
 
             {FUNCIONALIDADES.timesheet && (
               <button
@@ -189,9 +223,12 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
           <button
             type="button"
             className={finalizado ? styles.btnReabrir : styles.btnFinalizar}
-            onClick={() => setStatus(finalizado ? 'em_andamento' : 'finalizado')}
+            disabled={geracao.ocupado}
+            onClick={alternarFinalizado}
           >
-            {finalizado ? '↩ Reabrir relatório' : '✅ Marcar relatório como finalizado'}
+            {geracao.estaGerando('arquivamento', ESCOPO_PERIODO)
+              ? 'Arquivando PDF...'
+              : finalizado ? '↩ Reabrir relatório' : '✅ Marcar relatório como finalizado'}
           </button>
         </section>
 

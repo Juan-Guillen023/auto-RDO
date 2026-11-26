@@ -14,6 +14,7 @@ if (typeof tls.setDefaultCACertificates === 'function') {
 
 const { criarApp } = require('./app');
 const { criarVerificadorSupabase } = require('./auth/verificarTokenSupabase');
+const { lerOrigensPermitidas } = require('./config/origensPermitidas');
 
 /** Falha na subida, e não na primeira requisição, se faltar configuração. */
 function variavelObrigatoria(nome) {
@@ -25,10 +26,16 @@ function variavelObrigatoria(nome) {
   return valor;
 }
 
-const origensPermitidas = variavelObrigatoria('CORS_ORIGINS')
-  .split(',')
-  .map((origem) => origem.trim())
-  .filter(Boolean);
+let origensPermitidas;
+try {
+  origensPermitidas = lerOrigensPermitidas(variavelObrigatoria('CORS_ORIGINS'));
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+// Origem fora desta lista não recebe erro do servidor: o navegador é que
+// bloqueia a resposta. Este log é a forma mais rápida de conferir em produção.
+console.log(`CORS liberado para: ${origensPermitidas.join(', ')}`);
 
 const app = criarApp({
   verificarToken: criarVerificadorSupabase(

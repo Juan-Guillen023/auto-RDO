@@ -29,6 +29,7 @@
  * @property {string} [userId]        - dono; ausente em relatório novo (é do usuário atual)
  * @property {object} campos          - mesmo formato de useRdoForm
  * @property {object[]} diasDados     - mesmo formato de useRdoForm
+ * @property {object | null} [comissionamento] - dashboard de comissionamento (utils/comissionamento)
  * @property {StatusRelatorio} [status]
  *
  * @typedef {object} RelatorioRepository

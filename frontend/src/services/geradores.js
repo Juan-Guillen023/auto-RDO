@@ -12,7 +12,7 @@ import { validarAtividades, validarAtividadesTimesheet } from '../utils/diasUtil
  */
 
 /** Ex: RDO_ACME_12-03-2026.pdf ou RDO_ACME_10-03-2026_a_14-03-2026.pdf */
-function nomeDoArquivo(prefixo, { cliente, dataInicio, dataFim }) {
+export function nomeDoArquivo(prefixo, { cliente, dataInicio, dataFim }) {
   const nomeCliente = (cliente || 'sem-cliente').trim().replace(/\s+/g, '_');
   const periodo = dataInicio === dataFim ? dataInicio : `${dataInicio}_a_${dataFim}`;
   return `${prefixo}_${nomeCliente}_${periodo.replaceAll('/', '-')}.pdf`;
@@ -43,3 +43,28 @@ export const GERADORES = {
     },
   },
 };
+
+/**
+ * Gerador usado ao finalizar: gera o PDF consolidado e o guarda no arquivo,
+ * em vez de baixá-lo. Resolve `true` só se o PDF ficou de fato arquivado.
+ *
+ * @param {{
+ *   relatorioId: string,
+ *   pdfRepository: { salvar: (id: string, pdf: Blob) => Promise<void> },
+ *   salvarRelatorio: () => Promise<boolean>,
+ * }} dependencias
+ * @returns {Gerador}
+ */
+export function criarGeradorArquivamento({ relatorioId, pdfRepository, salvarRelatorio }) {
+  return {
+    validar: validarAtividades,
+    mensagemErro: 'Não foi possível arquivar o PDF. O relatório continua em andamento.',
+    executar: async (payload) => {
+      // O banco só aceita o PDF de um relatório que já existe (RLS da migração 006)
+      if (!(await salvarRelatorio())) throw new Error('Falha ao salvar o relatório antes de arquivar o PDF.');
+      const pdf = await gerarRdoPdf({ ...payload, tipoLayout: 'residencial' });
+      await pdfRepository.salvar(relatorioId, pdf);
+      return true;
+    },
+  };
+}
