@@ -11,12 +11,13 @@ import styles from './EditorRelatorio.module.css';
  *
  * @param {{
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
+ *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   id: string,
  *   novo: boolean,
  *   onVoltar: () => void,
  * }} props
  */
-function EditorRelatorio({ repositorio, id, novo, onVoltar }) {
+function EditorRelatorio({ repositorio, pdfRepository, id, novo, onVoltar }) {
   const [carga, setCarga] = useState(() =>
     novo
       ? { estado: 'pronto', relatorio: { id, status: 'em_andamento' } }
@@ -53,7 +54,7 @@ function EditorRelatorio({ repositorio, id, novo, onVoltar }) {
     );
   }
 
-  return <FormularioRelatorio relatorio={carga.relatorio} repositorio={repositorio} onVoltar={onVoltar} />;
+  return <FormularioRelatorio relatorio={carga.relatorio} repositorio={repositorio} pdfRepository={pdfRepository} onVoltar={onVoltar} />;
 }
 
 export default EditorRelatorio;

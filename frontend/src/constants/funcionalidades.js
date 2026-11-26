@@ -6,6 +6,8 @@ import { MODO_OFFLINE } from '../config/modo';
  */
 export const FUNCIONALIDADES = {
   timesheet: true,
+  // Dashboard de comissionamento dentro de cada RDO
+  comissionamento: true,
   // O e-mail é escrito pelo Gemini, na nuvem: não existe sem internet.
   emailIa: !MODO_OFFLINE,
 };

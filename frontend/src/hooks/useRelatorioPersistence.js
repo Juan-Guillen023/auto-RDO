@@ -13,7 +13,7 @@ const ATRASO_AUTO_SAVE_MS = 5_000;
  *
  * Detecção de alteração por REFERÊNCIA: como o formulário atualiza o estado
  * de forma imutável, "mudou desde o último salvamento?" é só comparar se
- * `campos`/`diasDados` ainda são os mesmos objetos que foram salvos — sem
+ * `campos`/`diasDados`/`comissionamento` ainda são os mesmos objetos que foram salvos — sem
  * percorrer nem serializar nada.
  *
  * @param {{
@@ -22,11 +22,12 @@ const ATRASO_AUTO_SAVE_MS = 5_000;
  *   status: import('../repositories/RelatorioRepository').StatusRelatorio,
  *   campos: object,
  *   diasDados: object[],
+ *   comissionamento: object | null,
  * }} params
  */
-export function useRelatorioPersistence({ repositorio, id, status, campos, diasDados }) {
+export function useRelatorioPersistence({ repositorio, id, status, campos, diasDados, comissionamento }) {
   // O estado inicial (recém-aberto do banco, ou vazio se novo) conta como "salvo"
-  const [versaoSalva, setVersaoSalva] = useState({ campos, diasDados, status });
+  const [versaoSalva, setVersaoSalva] = useState({ campos, diasDados, comissionamento, status });
   const [salvando, setSalvando] = useState(false);
   const [falhou, setFalhou] = useState(false);
   // Conflito é definitivo nesta tela: tentar de novo falharia sempre
@@ -36,12 +37,13 @@ export function useRelatorioPersistence({ repositorio, id, status, campos, diasD
   const temAlteracoes =
     campos !== versaoSalva.campos ||
     diasDados !== versaoSalva.diasDados ||
+    comissionamento !== versaoSalva.comissionamento ||
     status !== versaoSalva.status;
 
   // `salvar` lê sempre o estado mais recente sem precisar ser recriado a cada tecla
-  const atualRef = useRef({ campos, diasDados, status });
+  const atualRef = useRef({ campos, diasDados, comissionamento, status });
   useEffect(() => {
-    atualRef.current = { campos, diasDados, status };
+    atualRef.current = { campos, diasDados, comissionamento, status };
   });
 
   const salvar = useCallback(async () => {
@@ -72,7 +74,7 @@ export function useRelatorioPersistence({ repositorio, id, status, campos, diasD
     if (!temAlteracoes || conflito) return;
     const timer = setTimeout(salvar, ATRASO_AUTO_SAVE_MS);
     return () => clearTimeout(timer);
-  }, [campos, diasDados, status, temAlteracoes, falhou, conflito, salvar]);
+  }, [campos, diasDados, comissionamento, status, temAlteracoes, falhou, conflito, salvar]);
 
   // Avisa o navegador antes de fechar a aba com alterações não salvas
   useEffect(() => {

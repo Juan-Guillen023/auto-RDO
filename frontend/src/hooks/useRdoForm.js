@@ -21,12 +21,14 @@ const CAMPOS_INICIAIS = {
 
 /**
  * Estado e ações do formulário de um relatório.
- * @param {{ campos?: object, diasDados?: object[] }} [inicial] - relatório aberto (ausente = novo)
+ * @param {{ campos?: object, diasDados?: object[], comissionamento?: object | null }} [inicial] - relatório aberto (ausente = novo)
  */
 export function useRdoForm(inicial) {
   // Mescla com os padrões: relatórios salvos antes de um campo novo existir continuam válidos
   const [campos, setCampos] = useState(() => ({ ...CAMPOS_INICIAIS, ...inicial?.campos }));
   const [diasDados, setDiasDados] = useState(() => inicial?.diasDados ?? []);
+  // Dashboard de comissionamento do relatório (null = este RDO não tem)
+  const [comissionamento, setComissionamento] = useState(() => inicial?.comissionamento ?? null);
   const [erro, setErro] = useState(null);
 
   const handleCampoChange = (nome, valor) => {
@@ -108,6 +110,8 @@ export function useRdoForm(inicial) {
   return {
     campos,
     diasDados,
+    comissionamento,
+    setComissionamento,
     erro,
     handleCampoChange,
     handleDiaChange,

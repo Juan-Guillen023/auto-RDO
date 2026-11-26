@@ -41,11 +41,11 @@ export class IndexedDbRelatorioRepository {
     if (!registro) throw new Error('Relatório não encontrado.');
 
     this._versoes.set(id, registro.atualizadoEm);
-    const { campos, diasDados, status } = registro;
-    return { id, userId: this.usuario.id, campos, diasDados, status };
+    const { campos, diasDados, status, comissionamento = null } = registro;
+    return { id, userId: this.usuario.id, campos, diasDados, comissionamento, status };
   }
 
-  async salvar({ id = crypto.randomUUID(), campos, diasDados, status = 'em_andamento' }) {
+  async salvar({ id = crypto.randomUUID(), campos, diasDados, comissionamento = null, status = 'em_andamento' }) {
     const db = await this._banco;
     // Ler e gravar na MESMA transação: outra aba não consegue gravar no meio.
     // Nada além de operações do IndexedDB pode ser aguardado aqui dentro, ou
@@ -63,7 +63,7 @@ export class IndexedDbRelatorioRepository {
 
     // Sempre maior que a anterior, mesmo com dois salvamentos no mesmo milissegundo
     const atualizadoEm = Math.max(Date.now(), (atual?.atualizadoEm ?? 0) + 1);
-    await tx.store.put({ id, campos, diasDados, status, atualizadoEm });
+    await tx.store.put({ id, campos, diasDados, status, atualizadoEm, ...(comissionamento && { comissionamento }) });
     await tx.done;
 
     this._versoes.set(id, atualizadoEm);

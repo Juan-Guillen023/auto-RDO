@@ -1,0 +1,279 @@
+/* Dashboard de comissionamento dentro do formulário do RDO */
+
+.secao,
+.vazio {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.vazio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vazio .secaoTitulo { margin-bottom: 4px; }
+.vazio .ajuda { margin: 0; }
+
+.secaoTitulo {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* ---------- Painel (o que vai para o print/e-mail) ---------- */
+
+.painelImpressao {
+  color: #102d45;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: #123652;
+  color: #fff;
+}
+
+.titulo { margin: 0 0 6px; font-size: 22px; }
+.subtitulo { margin: 0; font-size: 14px; color: #d9e5ee; white-space: pre-wrap; }
+
+.selo {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ok { background: #e0f4e7; color: #117539; }
+.neutro { background: #e9edf2; color: #566779; }
+.alerta { background: #fff0d6; color: #9c5d00; }
+.atrasado { background: #fbe3e3; color: #a52626; }
+
+.paineis {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.painel {
+  padding: 16px;
+  border: 1px solid #d8e1e9;
+  border-radius: 10px;
+  background: #fff;
+}
+.painel h4 { margin: 0 0 12px; font-size: 16px; color: #123652; }
+
+.geral { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+.rosca {
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 170px;
+  min-width: 170px;
+  border-radius: 50%;
+}
+
+.roscaMiolo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  background: #fff;
+  text-align: center;
+}
+
+.percentual { font-size: 28px; font-weight: 800; color: #1e9c4b; }
+.contagem { margin-top: 3px; font-size: 13px; font-weight: 800; }
+.miudo { margin-top: 3px; font-size: 11px; color: #526779; }
+
+.legenda { font-size: 14px; line-height: 1.8; }
+.ponto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #1e9c4b;
+}
+.cinza { background: #cfd8e2; }
+
+.grupo { margin-bottom: 16px; }
+.grupo:last-child { margin-bottom: 0; }
+.grupoTopo {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.trilho { height: 16px; overflow: hidden; border-radius: 5px; background: #dce3e9; }
+.barra { height: 100%; border-radius: 5px; background: #1e9c4b; }
+
+.tabelaPainel {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid #d8e1e9;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.secaoTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #123652;
+  color: #fff;
+}
+.secaoTopo h4 { margin: 0; font-size: 16px; }
+.secaoTopo small { color: #d7e4ee; }
+
+.rolagem { overflow: auto; }
+.rolagem table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rolagem th { background: #e8edf2; color: #123652; font-weight: 800; text-align: left; }
+.rolagem td, .rolagem th { padding: 8px 12px; border-bottom: 1px solid #e2e8ee; }
+.rolagem tr:last-child td { border-bottom: 0; }
+
+.nota { margin: 0; padding: 10px 16px; font-size: 12px; color: #617789; }
+
+/* ---------- Edição ---------- */
+
+.editor {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.campo label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #475569; }
+.campo input, .campo select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.ajuda { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: #64748b; }
+
+.tabelaEdicao th { font-size: 11px; text-transform: uppercase; padding: 8px 6px; }
+.tabelaEdicao td { padding: 4px; vertical-align: top; }
+.tabelaEdicao th:nth-child(1) { min-width: 100px; }
+.tabelaEdicao th:nth-child(2) { min-width: 120px; }
+.tabelaEdicao th:nth-child(3) { min-width: 140px; }
+.tabelaEdicao th:nth-child(4) { min-width: 118px; }
+.tabelaEdicao th:nth-child(5) { min-width: 132px; }
+.tabelaEdicao th:nth-child(6) { width: 36px; }
+
+.tabelaEdicao input,
+.tabelaEdicao select {
+  width: 100%;
+  padding: 6px 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.tabelaEdicao input:focus,
+.tabelaEdicao select:focus {
+  border-color: #2563eb;
+  outline: 2px solid rgba(37, 99, 235, 0.15);
+}
+
+.statusConcluido { border-color: #1e9c4b !important; background: #e0f4e7 !important; color: #117539; font-weight: 700; }
+
+.linhaComProblema td:first-child input { border-color: #d14343; background: #fdf2f2; }
+.problema { display: block; margin-top: 3px; font-size: 11px; color: #b42d2d; }
+
+.btnRemover {
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.btnRemover:hover { background: #fbe3e3; opacity: 1; }
+
+.somenteLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+
+.btn, .btnSecundario {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn { background: #123652; color: #fff; }
+.btn:hover { background: #0c2840; }
+.btnSecundario { background: #e6edf3; color: #123652; }
+
+.separador { flex: 1; }
+
+.btnDiscreto {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: #64748b;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btnDiscreto:hover { color: #123652; }
+
+.erro { margin: 10px 0 0; font-size: 13px; color: #b42d2d; }
+.aviso { margin: 10px 0 0; font-size: 13px; color: #117539; }
+.rodape { margin: 10px 0 0; font-size: 12px; color: #64748b; }
+
+@media (max-width: 680px) {
+  .paineis, .campos { grid-template-columns: 1fr; }
+}
+
+/* ---------- Impressão (o painel é impresso sozinho num iframe) ---------- */
+
+@media print {
+  .painel, .tabelaPainel { break-inside: avoid; }
+  .cabecalho, .rosca, .barra, .selo, .secaoTopo {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -65,6 +65,7 @@ export class SupabaseRelatorioRepository {
       status: data.status,
       campos: data.dados.campos,
       diasDados,
+      comissionamento: data.dados.comissionamento ?? null,
     };
   }
 
@@ -78,7 +79,7 @@ export class SupabaseRelatorioRepository {
     return this._emFila(() => this._excluir(id));
   }
 
-  async _salvar({ id = crypto.randomUUID(), campos, diasDados, status = 'em_andamento' }) {
+  async _salvar({ id = crypto.randomUUID(), campos, diasDados, comissionamento = null, status = 'em_andamento' }) {
     const pasta = await this._pastaDoRelatorio(id);
     const existentes = await this._listarArquivos(pasta);
     const usados = new Set();
@@ -100,7 +101,13 @@ export class SupabaseRelatorioRepository {
       data_inicio: campos.dataInicio,
       data_fim: campos.dataFim,
       status,
-      dados: { schemaVersion: SCHEMA_VERSION, campos, diasDados: diasComCaminhos },
+      dados: {
+        schemaVersion: SCHEMA_VERSION,
+        campos,
+        diasDados: diasComCaminhos,
+        // Opcional: relatórios sem dashboard continuam com o mesmo formato de antes
+        ...(comissionamento && { comissionamento }),
+      },
     };
 
     // Optimistic locking: só atualiza se a linha ainda estiver na versão que

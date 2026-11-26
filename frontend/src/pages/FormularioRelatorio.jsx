@@ -3,12 +3,13 @@ import InputDinamico from '../components/InputDinamico';
 import DiaBox from '../components/DiaBox';
 import SaveBar from '../components/SaveBar';
 import EmailModal from '../components/EmailModal';
+import PainelComissionamento from '../components/PainelComissionamento';
 import DatePicker from '../components/DatePicker';
 import { useRdoForm } from '../hooks/useRdoForm';
 import { useRelatorioPersistence } from '../hooks/useRelatorioPersistence';
 import { useGeracao } from '../hooks/useGeracao';
-import { GERADORES } from '../services/geradores';
-import { ESCOPO_PERIODO, recortarPayload } from '../utils/escopoRelatorio';
+import { GERADORES, criarGeradorArquivamento } from '../services/geradores';
+import { ESCOPO_PERIODO, recortarPayload, validarCamposDoEscopo } from '../utils/escopoRelatorio';
 import { FUNCIONALIDADES } from '../constants/funcionalidades';
 import styles from './FormularioRelatorio.module.css';
 
@@ -17,13 +18,16 @@ import styles from './FormularioRelatorio.module.css';
  * @param {{
  *   relatorio: import('../repositories/RelatorioRepository').Relatorio & { id: string },
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
+ *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   onVoltar: () => void,
  * }} props
  */
-function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
+function FormularioRelatorio({ relatorio, repositorio, pdfRepository, onVoltar }) {
   const {
     campos,
     diasDados,
+    comissionamento,
+    setComissionamento,
     erro,
     handleCampoChange,
     handleDiaChange,
@@ -43,9 +47,17 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
     status,
     campos,
     diasDados,
+    comissionamento,
   });
 
-  const geracao = useGeracao(GERADORES);
+  const geracao = useGeracao({
+    ...GERADORES,
+    arquivamento: pdfRepository && criarGeradorArquivamento({
+      relatorioId: relatorio.id,
+      pdfRepository,
+      salvarRelatorio: persistencia.salvar,
+    }),
+  });
   const [emailGerado, setEmailGerado] = useState(null);
   const formRef = useRef(null);
 
@@ -62,15 +74,26 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
   const gerar = (tipo, escopo) =>
     geracao.executar(tipo, escopo, recortarPayload(campos, diasDados, escopo));
 
-  // PDF exige os campos obrigatórios; reportValidity() mostra os balões nativos
-  // do navegador, igual ao submit do formulário
+  // PDF exige os campos obrigatórios do escopo; os balões nativos do navegador
+  // aparecem igual ao submit do formulário
   const gerarPdf = (escopo) => {
-    if (formRef.current.reportValidity()) gerar('pdf', escopo);
+    if (validarCamposDoEscopo(formRef.current, escopo)) gerar('pdf', escopo);
   };
 
   const gerarEmail = async (escopo) => {
     const email = await gerar('email', escopo);
     if (email) setEmailGerado(email);
+  };
+
+  // Só vira "finalizado" depois que o PDF estiver arquivado: nunca existe
+  // relatório finalizado sem PDF. Reabrir mantém o PDF; refinalizar o sobrescreve.
+  const alternarFinalizado = async () => {
+    if (finalizado || !pdfRepository) {
+      setStatus(finalizado ? 'em_andamento' : 'finalizado');
+      return;
+    }
+    if (!validarCamposDoEscopo(formRef.current, ESCOPO_PERIODO)) return;
+    if (await gerar('arquivamento', ESCOPO_PERIODO)) setStatus('finalizado');
   };
 
   const handleSubmit = (e) => {
@@ -153,6 +176,15 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
           </section>
         )}
 
+        {FUNCIONALIDADES.comissionamento && (
+          <PainelComissionamento
+            dados={comissionamento}
+            onChange={setComissionamento}
+            projeto={campos.projeto}
+            periodoRdo={campos.dataInicio && campos.dataFim ? `${campos.dataInicio} – ${campos.dataFim}` : ''}
+          />
+        )}
+
         <section className={styles.secaoPeriodo}>
           <h3 className={styles.secaoTitulo}>Relatório de todo o período</h3>
 
@@ -191,9 +223,12 @@ function FormularioRelatorio({ relatorio, repositorio, onVoltar }) {
           <button
             type="button"
             className={finalizado ? styles.btnReabrir : styles.btnFinalizar}
-            onClick={() => setStatus(finalizado ? 'em_andamento' : 'finalizado')}
+            disabled={geracao.ocupado}
+            onClick={alternarFinalizado}
           >
-            {finalizado ? '↩ Reabrir relatório' : '✅ Marcar relatório como finalizado'}
+            {geracao.estaGerando('arquivamento', ESCOPO_PERIODO)
+              ? 'Arquivando PDF...'
+              : finalizado ? '↩ Reabrir relatório' : '✅ Marcar relatório como finalizado'}
           </button>
         </section>
 

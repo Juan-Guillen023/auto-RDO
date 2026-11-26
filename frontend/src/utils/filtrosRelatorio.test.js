@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { combinar, deOutrosUsuarios, doAutor, doUsuario, emailsDosAutores } from './filtrosRelatorio';
+import { combinar, deOutrosUsuarios, doAutor, doUsuario, emailsDosAutores, separarPorStatus } from './filtrosRelatorio';
 
 const relatorios = [
   { id: '1', userId: 'eu', autorEmail: 'eu@x.com' },
@@ -34,6 +34,27 @@ describe('doAutor', () => {
 test('combinar aplica todos os filtros (E lógico)', () => {
   const filtro = combinar(deOutrosUsuarios('eu'), doAutor('maria@x.com'));
   expect(ids(relatorios.filter(filtro))).toEqual(['3']);
+});
+
+describe('separarPorStatus', () => {
+  test('separa finalizados dos em andamento, mantendo a ordem', () => {
+    const lista = [
+      { id: 'a', status: 'finalizado' },
+      { id: 'b', status: 'em_andamento' },
+      { id: 'c', status: 'finalizado' },
+    ];
+    const { emAndamento, finalizados } = separarPorStatus(lista);
+
+    expect(ids(emAndamento)).toEqual(['b']);
+    expect(ids(finalizados)).toEqual(['a', 'c']);
+  });
+
+  test('status ausente ou desconhecido conta como em andamento (nada some)', () => {
+    const { emAndamento, finalizados } = separarPorStatus([{ id: 'x' }, { id: 'y', status: 'outro' }]);
+
+    expect(ids(emAndamento)).toEqual(['x', 'y']);
+    expect(finalizados).toEqual([]);
+  });
 });
 
 test('emailsDosAutores: distintos, ordenados e sem vazios', () => {

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import DraftBanner from '../components/DraftBanner';
 import { loadDraft, clearDraft } from '../services/draftService';
 import { useUsuario } from '../contexts/UsuarioContext';
-import { doUsuario, deOutrosUsuarios, doAutor, emailsDosAutores } from '../utils/filtrosRelatorio';
+import { doUsuario, deOutrosUsuarios, doAutor, emailsDosAutores, separarPorStatus } from '../utils/filtrosRelatorio';
+import { nomeDoArquivo } from '../services/geradores';
+import { baixarBlob } from '../services/rdoService';
 import styles from './ListaRelatorios.module.css';
 
 const ROTULO_STATUS = {
@@ -10,7 +12,13 @@ const ROTULO_STATUS = {
   finalizado: 'Finalizado',
 };
 
-const formatarPeriodo = ({ dataInicio, dataFim }) =>
+// Os ids são as chaves devolvidas por separarPorStatus
+const ABAS_STATUS = [
+  { id: 'emAndamento', rotulo: 'Em andamento' },
+  { id: 'finalizados', rotulo: 'Finalizados' },
+];
+
+const formatarPeriodo =({ dataInicio, dataFim }) =>
   dataInicio && dataFim ? `${dataInicio} a ${dataFim}` : 'Período não definido';
 
 /** "👷 João · PO 4500123 · Task 42" — omite o que estiver vazio */
@@ -28,18 +36,21 @@ const formatarAtualizacao = (data) =>
  * "Meus relatórios": lista, abre, exclui e cria relatórios.
  * @param {{
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
+ *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   onAbrir: (id: string) => void,
  *   onNovo: () => void,
  * }} props
  */
-function ListaRelatorios({ repositorio, onAbrir, onNovo }) {
+function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
   const usuario = useUsuario();
   const [filtro, setFiltro] = useState('todos'); // 'todos' | 'meus'
   const [filtroEmail, setFiltroEmail] = useState(''); // '' = todos os técnicos
+  const [abaStatus, setAbaStatus] = useState('emAndamento'); // chave de separarPorStatus
   const [carga, setCarga] = useState({ estado: 'carregando', relatorios: [] });
   const [versao, setVersao] = useState(0); // incrementar = buscar a lista de novo
   const [erroAcao, setErroAcao] = useState(null);
   const [excluindoId, setExcluindoId] = useState(null);
+  const [baixandoId, setBaixandoId] = useState(null);
   const [rascunhoLocal, setRascunhoLocal] = useState(loadDraft);
   const [importando, setImportando] = useState(false);
 
@@ -72,6 +83,8 @@ function ListaRelatorios({ repositorio, onAbrir, onNovo }) {
   // lista; em vez de mostrar uma lista vazia, volta para "Todos os técnicos".
   const emailSelecionado = emails.includes(filtroEmail) ? filtroEmail : '';
   const visiveis = naAbaEquipe ? deOutros.filter(doAutor(emailSelecionado)) : meus;
+  const porStatus = separarPorStatus(visiveis);
+  const daAba = porStatus[abaStatus];
 
   const handleExcluir = async (relatorio) => {
     const nome = relatorio.cliente || 'sem cliente';
@@ -94,6 +107,20 @@ function ListaRelatorios({ repositorio, onAbrir, onNovo }) {
       setErroAcao('Não foi possível excluir o relatório. Tente novamente.');
     } finally {
       setExcluindoId(null);
+    }
+  };
+
+  const handleBaixarPdf = async (relatorio) => {
+    setBaixandoId(relatorio.id);
+    setErroAcao(null);
+    try {
+      baixarBlob(await pdfRepository.baixar(relatorio.id), nomeDoArquivo('RDO', relatorio));
+    } catch (err) {
+      console.error('Erro ao baixar PDF arquivado:', err);
+      // Relatórios finalizados antes desta funcionalidade não têm PDF arquivado
+      setErroAcao('PDF arquivado não encontrado. Reabra o relatório e finalize-o novamente para gerá-lo.');
+    } finally {
+      setBaixandoId(null);
     }
   };
 
@@ -207,8 +234,30 @@ function ListaRelatorios({ repositorio, onAbrir, onNovo }) {
       )}
 
       {visiveis.length > 0 && (
+        <div className={`${styles.filtros} ${styles.abasStatus}`} role="group" aria-label="Filtrar por status">
+          {ABAS_STATUS.map(({ id, rotulo }) => (
+            <button
+              key={id}
+              type="button"
+              className={abaStatus === id ? styles.filtroAtivo : styles.filtro}
+              aria-pressed={abaStatus === id}
+              onClick={() => setAbaStatus(id)}
+            >
+              {rotulo} ({porStatus[id].length})
+            </button>
+          ))}
+        </div>
+      )}
+
+      {visiveis.length > 0 && daAba.length === 0 && (
+        <p className={styles.vazio}>
+          {abaStatus === 'finalizados' ? 'Nenhum relatório finalizado.' : 'Nenhum relatório em andamento.'}
+        </p>
+      )}
+
+      {daAba.length > 0 && (
         <ul className={styles.lista}>
-          {visiveis.map((relatorio) => (
+          {daAba.map((relatorio) => (
             <li key={relatorio.id} className={styles.item}>
               <button type="button" className={styles.itemPrincipal} onClick={() => onAbrir(relatorio.id)}>
                 <span className={styles.itemTitulo}>{relatorio.cliente || 'Sem cliente'}</span>
@@ -230,6 +279,18 @@ function ListaRelatorios({ repositorio, onAbrir, onNovo }) {
               <span className={`${styles.status} ${styles[relatorio.status]}`}>
                 {ROTULO_STATUS[relatorio.status]}
               </span>
+
+              {pdfRepository && relatorio.status === 'finalizado' && (
+                <button
+                  type="button"
+                  className={styles.btnPdf}
+                  onClick={() => handleBaixarPdf(relatorio)}
+                  disabled={baixandoId === relatorio.id}
+                  aria-label={`Baixar PDF do relatório ${relatorio.cliente || 'sem cliente'}`}
+                >
+                  {baixandoId === relatorio.id ? '...' : '⬇ PDF'}
+                </button>
+              )}
 
               <button
                 type="button"

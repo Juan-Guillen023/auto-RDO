@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { IndexedDbRelatorioRepository } from './IndexedDbRelatorioRepository';
 import { ConflitoDeVersaoError } from './RelatorioRepository';
 
@@ -30,6 +30,19 @@ describe('IndexedDbRelatorioRepository', () => {
     expect(aberto.diasDados[0].atividades[0].imagens).toEqual([FOTO]);
   });
 
+  test('guarda o dashboard de comissionamento junto do relatório', async () => {
+    const [repo] = criarAbas();
+    const comissionamento = {
+      titulo: '', periodo: '', cronograma: 'at-risk',
+      itens: [{ id: 'l1', tag: 'TE-1001', sistema: 'Fiscal', descricao: '', status: 'Completed', data: '2026-11-25' }],
+    };
+    const comDashboard = await repo.salvar({ ...relatorio(), comissionamento });
+    const semDashboard = await repo.salvar(relatorio());
+
+    expect((await repo.abrir(comDashboard)).comissionamento).toEqual(comissionamento);
+    expect((await repo.abrir(semDashboard)).comissionamento).toBeNull();
+  });
+
   test('usa o id recebido (o editor gera o id antes do primeiro salvamento)', async () => {
     const [repo] = criarAbas();
     expect(await repo.salvar({ id: 'id-do-editor', ...relatorio() })).toBe('id-do-editor');
@@ -37,8 +50,14 @@ describe('IndexedDbRelatorioRepository', () => {
 
   test('lista resumos, do mais recente para o mais antigo', async () => {
     const [repo] = criarAbas();
+    // Relógio fixo: salvos no mesmo milissegundo, os dois empatariam em
+    // atualizadoEm e a ordem cairia no desempate pelo id (UUID aleatório).
+    let instante = 1000;
+    const relogio = vi.spyOn(Date, 'now').mockImplementation(() => instante);
     const antigo = await repo.salvar(relatorio({ cliente: 'Antigo' }));
+    instante = 2000;
     const novo = await repo.salvar(relatorio({ cliente: 'Novo' }));
+    relogio.mockRestore();
 
     const lista = await repo.listar();
     expect(lista.map((r) => r.id)).toEqual([novo, antigo]);
