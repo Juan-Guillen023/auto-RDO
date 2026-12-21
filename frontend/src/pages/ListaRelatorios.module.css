@@ -119,6 +119,12 @@
   cursor: pointer;
 }
 
+/* Mesmo layout, sem ação de abrir (tela de consulta) */
+.itemSomenteLeitura {
+  composes: itemPrincipal;
+  cursor: default;
+}
+
 .itemTitulo {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -273,4 +279,90 @@
   outline: none;
   border-color: #1d4ed8;
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+
+/* RDO assinado: botão de envio e anexos abaixo do relatório */
+.item {
+  flex-wrap: wrap;
+}
+
+.btnAssinado {
+  composes: btnPdf;
+  color: #166534;
+}
+
+.btnAssinado:hover:not(:disabled) {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.btnAssinado:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.inputArquivoOculto {
+  display: none;
+}
+
+.anexos {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.anexosRotulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: #166534;
+}
+
+.anexo {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  background: #f0fdf4;
+}
+
+.anexoBaixar,
+.anexoRemover {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: #14532d;
+  cursor: pointer;
+}
+
+.anexoBaixar {
+  overflow: hidden;
+  max-width: 260px;
+  padding: 3px 4px 3px 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anexoBaixar:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.anexoRemover {
+  padding: 3px 9px 3px 4px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.anexoRemover:hover:not(:disabled) {
+  color: #dc2626;
+}
+
+.anexoBaixar:disabled,
+.anexoRemover:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }

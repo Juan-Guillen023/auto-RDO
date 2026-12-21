@@ -1,0 +1,129 @@
+/* Visual leve: sem caixa em volta, campos claros que só ganham cor no foco */
+.painel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 12px;
+  margin-bottom: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rotulo {
+  padding-left: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+}
+
+.entrada {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #334155;
+  background: #ffffff;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.entrada::placeholder {
+  color: #cbd5e1;
+}
+
+.entrada:hover {
+  border-color: #dbe3ec;
+}
+
+.entrada:focus {
+  outline: none;
+  border-color: #bfdbfe;
+  box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.18);
+}
+
+.rodape {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 18px;
+}
+
+.contagem {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.limpar {
+  padding: 2px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.limpar:hover {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* Chave liga/desliga "Só assinados" */
+.chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.chaveTrilho {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.15s;
+}
+
+.chaveBolinha {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+  transition: transform 0.15s;
+}
+
+.chave[aria-checked='true'] .chaveTrilho {
+  background: #16a34a;
+}
+
+.chave[aria-checked='true'] .chaveBolinha {
+  transform: translateX(14px);
+}
+
+.chave:focus-visible .chaveTrilho {
+  box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.4);
+}

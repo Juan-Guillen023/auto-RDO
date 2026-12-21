@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DraftBanner from '../components/DraftBanner';
 import { loadDraft, clearDraft } from '../services/draftService';
 import { useUsuario } from '../contexts/UsuarioContext';
-import { doUsuario, deOutrosUsuarios, doAutor, emailsDosAutores, separarPorStatus } from '../utils/filtrosRelatorio';
+import { doUsuario, deOutrosUsuarios, doAutor, emailsDosAutores, porCampos, porAssinatura, combinar, separarPorStatus, FILTROS_VAZIOS } from '../utils/filtrosRelatorio';
+import FiltrosRelatorio from '../components/FiltrosRelatorio';
+import AnexosAssinados from '../components/AnexosAssinados';
+import { EXTENSOES_ACEITAS, ArquivoAssinadoInvalidoError } from '../repositories/SupabaseRdoAssinadoRepository';
+import { formatarIdentificacao, formatarPeriodo } from '../utils/formatacaoRelatorio';
 import { nomeDoArquivo } from '../services/geradores';
 import { baixarBlob } from '../services/rdoService';
 import styles from './ListaRelatorios.module.css';
@@ -18,17 +22,6 @@ const ABAS_STATUS = [
   { id: 'finalizados', rotulo: 'Finalizados' },
 ];
 
-const formatarPeriodo =({ dataInicio, dataFim }) =>
-  dataInicio && dataFim ? `${dataInicio} a ${dataFim}` : 'Período não definido';
-
-/** "👷 João · PO 4500123 · Task 42" — omite o que estiver vazio */
-const formatarIdentificacao = ({ tecnico, po, task }) =>
-  [
-    `👷 ${tecnico || 'Técnico não informado'}`,
-    po && `PO ${po}`,
-    task && `Task ${task}`,
-  ].filter(Boolean).join(' · ');
-
 const formatarAtualizacao = (data) =>
   data.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -37,15 +30,17 @@ const formatarAtualizacao = (data) =>
  * @param {{
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
  *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
+ *   rdoAssinadoRepository?: import('../repositories/SupabaseRdoAssinadoRepository').SupabaseRdoAssinadoRepository | null,
  *   onAbrir: (id: string) => void,
  *   onNovo: () => void,
  * }} props
  */
-function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
+function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = null, onAbrir, onNovo }) {
   const usuario = useUsuario();
   const [filtro, setFiltro] = useState('todos'); // 'todos' | 'meus'
   const [filtroEmail, setFiltroEmail] = useState(''); // '' = todos os técnicos
   const [abaStatus, setAbaStatus] = useState('emAndamento'); // chave de separarPorStatus
+  const [filtros, setFiltros] = useState(FILTROS_VAZIOS); // task, PO, cliente, técnico, assinatura
   const [carga, setCarga] = useState({ estado: 'carregando', relatorios: [] });
   const [versao, setVersao] = useState(0); // incrementar = buscar a lista de novo
   const [erroAcao, setErroAcao] = useState(null);
@@ -53,6 +48,11 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
   const [baixandoId, setBaixandoId] = useState(null);
   const [rascunhoLocal, setRascunhoLocal] = useState(loadDraft);
   const [importando, setImportando] = useState(false);
+  const [anexos, setAnexos] = useState([]); // RDOs assinados de todos os relatórios visíveis
+  const [enviandoId, setEnviandoId] = useState(null); // relatório recebendo um RDO assinado
+  const [anexoOcupadoId, setAnexoOcupadoId] = useState(null); // anexo baixando ou sendo removido
+  const inputArquivoRef = useRef(null);
+  const relatorioDoEnvioRef = useRef(null); // relatório escolhido antes de abrir o seletor de arquivo
 
   useEffect(() => {
     let cancelado = false;
@@ -66,7 +66,19 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
     return () => { cancelado = true; };
   }, [repositorio, versao]);
 
+  // Os anexos vêm à parte: se falharem, a lista continua funcionando, só sem eles
+  useEffect(() => {
+    if (!rdoAssinadoRepository) return undefined;
+    let cancelado = false;
+    rdoAssinadoRepository.listar().then(
+      (lista) => !cancelado && setAnexos(lista),
+      (err) => console.error('Erro ao listar RDOs assinados:', err)
+    );
+    return () => { cancelado = true; };
+  }, [rdoAssinadoRepository, versao]);
+
   const recarregar = () => setVersao((v) => v + 1);
+  const anexosDo = (relatorioId) => anexos.filter((a) => a.relatorioId === relatorioId);
 
   // Só um admin recebe relatórios de outros usuários (o RLS decide isso no
   // banco); a tela apenas reage ao que chegou, sem precisar saber quem é admin.
@@ -82,7 +94,11 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
   // Se o último relatório do técnico escolhido for excluído, o e-mail some da
   // lista; em vez de mostrar uma lista vazia, volta para "Todos os técnicos".
   const emailSelecionado = emails.includes(filtroEmail) ? filtroEmail : '';
-  const visiveis = naAbaEquipe ? deOutros.filter(doAutor(emailSelecionado)) : meus;
+  const daSelecao = naAbaEquipe ? deOutros.filter(doAutor(emailSelecionado)) : meus;
+  // Os campos de busca valem para as duas abas de status; as contagens das
+  // abas já mostram quantos sobraram em cada uma
+  const idsAssinados = new Set(anexos.map((a) => a.relatorioId));
+  const visiveis = daSelecao.filter(combinar(porCampos(filtros), porAssinatura(filtros.assinatura, idsAssinados)));
   const porStatus = separarPorStatus(visiveis);
   const daAba = porStatus[abaStatus];
 
@@ -121,6 +137,62 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
       setErroAcao('PDF arquivado não encontrado. Reabra o relatório e finalize-o novamente para gerá-lo.');
     } finally {
       setBaixandoId(null);
+    }
+  };
+
+  const handleEscolherAssinado = (relatorio) => {
+    relatorioDoEnvioRef.current = relatorio;
+    inputArquivoRef.current.value = ''; // permite escolher o mesmo arquivo de novo
+    inputArquivoRef.current.click();
+  };
+
+  const handleEnviarAssinado = async (evento) => {
+    const arquivo = evento.target.files?.[0];
+    const relatorio = relatorioDoEnvioRef.current;
+    if (!arquivo || !relatorio) return;
+
+    setEnviandoId(relatorio.id);
+    setErroAcao(null);
+    try {
+      const anexo = await rdoAssinadoRepository.enviar(relatorio.id, arquivo);
+      setAnexos((atuais) => [...atuais, anexo]);
+    } catch (err) {
+      console.error('Erro ao enviar RDO assinado:', err);
+      setErroAcao(err instanceof ArquivoAssinadoInvalidoError
+        ? err.message
+        : 'Não foi possível enviar o RDO assinado. Tente novamente.');
+    } finally {
+      setEnviandoId(null);
+      relatorioDoEnvioRef.current = null;
+    }
+  };
+
+  const handleBaixarAssinado = async (anexo) => {
+    setAnexoOcupadoId(anexo.id);
+    setErroAcao(null);
+    try {
+      baixarBlob(await rdoAssinadoRepository.baixar(anexo), anexo.nomeOriginal);
+    } catch (err) {
+      console.error('Erro ao baixar RDO assinado:', err);
+      setErroAcao('Não foi possível baixar o RDO assinado. Tente novamente.');
+    } finally {
+      setAnexoOcupadoId(null);
+    }
+  };
+
+  const handleRemoverAssinado = async (anexo) => {
+    if (!window.confirm(`Remover o RDO assinado "${anexo.nomeOriginal}"?\n\nEsta ação não pode ser desfeita.`)) return;
+
+    setAnexoOcupadoId(anexo.id);
+    setErroAcao(null);
+    try {
+      await rdoAssinadoRepository.excluir(anexo);
+      setAnexos((atuais) => atuais.filter((a) => a.id !== anexo.id));
+    } catch (err) {
+      console.error('Erro ao remover RDO assinado:', err);
+      setErroAcao('Não foi possível remover o RDO assinado. Tente novamente.');
+    } finally {
+      setAnexoOcupadoId(null);
     }
   };
 
@@ -173,6 +245,17 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
       )}
 
       {erroAcao && <p className={styles.erro} role="alert">{erroAcao}</p>}
+
+      {rdoAssinadoRepository && (
+        <input
+          ref={inputArquivoRef}
+          type="file"
+          accept={EXTENSOES_ACEITAS}
+          className={styles.inputArquivoOculto}
+          onChange={handleEnviarAssinado}
+          data-testid="input-rdo-assinado"
+        />
+      )}
 
       {carga.estado === 'carregando' && <p className={styles.vazio}>Carregando relatórios...</p>}
 
@@ -231,6 +314,20 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
 
       {filtro === 'meus' && temDeOutros && meus.length === 0 && (
         <p className={styles.vazio}>Você ainda não tem relatórios próprios.</p>
+      )}
+
+      {daSelecao.length > 0 && (
+        <FiltrosRelatorio
+          filtros={filtros}
+          onChange={setFiltros}
+          encontrados={visiveis.length}
+          total={daSelecao.length}
+          mostrarAssinatura={Boolean(rdoAssinadoRepository)}
+        />
+      )}
+
+      {daSelecao.length > 0 && visiveis.length === 0 && (
+        <p className={styles.vazio}>Nenhum relatório encontrado com esses filtros.</p>
       )}
 
       {visiveis.length > 0 && (
@@ -292,6 +389,19 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
                 </button>
               )}
 
+              {rdoAssinadoRepository && relatorio.status === 'finalizado' && (
+                <button
+                  type="button"
+                  className={styles.btnAssinado}
+                  onClick={() => handleEscolherAssinado(relatorio)}
+                  disabled={enviandoId === relatorio.id}
+                  title="Enviar o PDF do RDO assinado ou o e-mail (.eml/.msg) com o de acordo do cliente"
+                  aria-label={`Adicionar RDO assinado ao relatório ${relatorio.cliente || 'sem cliente'}`}
+                >
+                  {enviandoId === relatorio.id ? 'Enviando...' : '📎 Adicionar RDO assinado'}
+                </button>
+              )}
+
               <button
                 type="button"
                 className={styles.btnExcluir}
@@ -301,6 +411,15 @@ function ListaRelatorios({ repositorio, pdfRepository, onAbrir, onNovo }) {
               >
                 {excluindoId === relatorio.id ? '...' : '🗑'}
               </button>
+
+              {relatorio.status === 'finalizado' && (
+                <AnexosAssinados
+                  anexos={anexosDo(relatorio.id)}
+                  ocupadoId={anexoOcupadoId}
+                  onBaixar={handleBaixarAssinado}
+                  onRemover={handleRemoverAssinado}
+                />
+              )}
             </li>
           ))}
         </ul>

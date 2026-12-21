@@ -8,6 +8,7 @@ const ORIGEM_FRONTEND = 'https://frontend.exemplo.com';
 // Verificador falso: nada de rede, e dá para simular cada cenário
 async function verificarTokenFalso(token) {
   if (token === 'supabase-fora-do-ar') throw new Error('timeout');
+  if (token === 'conta-pendente') return { id: 'usuario-2', email: 'novo@exemplo.com', pendente: true };
   return token === TOKEN_VALIDO ? { id: 'usuario-1', email: 'tecnico@exemplo.com' } : null;
 }
 
@@ -60,6 +61,12 @@ describe('autenticação', () => {
   test('token inválido → 401', async () => {
     const res = await post('/api/gerar-email', payloadMinimo, 'forjado');
     assert.equal(res.status, 401);
+  });
+
+  test('conta pendente de aprovação → 403', async () => {
+    const res = await post('/api/gerar-rdo', payloadMinimo, 'conta-pendente');
+    assert.equal(res.status, 403);
+    assert.match((await res.json()).error, /não foi aprovada/);
   });
 
   test('falha ao verificar → 503, não 401', async () => {

@@ -12,8 +12,8 @@ const MODOS = {
   },
   cadastrar: {
     titulo: 'Criar conta',
-    botao: 'Criar conta',
-    botaoCarregando: 'Criando conta...',
+    botao: 'Solicitar acesso',
+    botaoCarregando: 'Enviando...',
     alternar: 'Já tem conta? Entrar',
     autoComplete: 'new-password',
   },
@@ -51,7 +51,7 @@ function LoginScreen() {
       } else {
         const { precisaConfirmarEmail } = await cadastrar(email.trim(), senha);
         if (precisaConfirmarEmail) {
-          setAviso('Conta criada! Enviamos um link de confirmação para o seu e-mail.');
+          setAviso('Solicitação enviada! Confirme seu e-mail pelo link que enviamos. Depois, um administrador vai aprovar seu acesso.');
           setModo('entrar');
         }
       }

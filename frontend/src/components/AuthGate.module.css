@@ -48,3 +48,56 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.tituloEstado {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.barraAdmin {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 24px 0;
+}
+
+/* Botão de solicitações quando há gente esperando aprovação */
+.btnComPendentes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  animation: pulsarPendentes 1.6s ease-in-out infinite;
+}
+
+.btnComPendentes:hover:not(:disabled) {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.seloPendentes {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+@keyframes pulsarPendentes {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+}
+
+/* Quem pediu menos movimento no sistema não vê a pulsação */
+@media (prefers-reduced-motion: reduce) {
+  .btnComPendentes { animation: none; }
+}

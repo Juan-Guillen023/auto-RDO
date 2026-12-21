@@ -3,6 +3,7 @@ import { MODO_OFFLINE, USUARIO_LOCAL } from '../config/modo';
 import { SupabaseRelatorioRepository } from './SupabaseRelatorioRepository';
 import { IndexedDbRelatorioRepository } from './IndexedDbRelatorioRepository';
 import { SupabasePdfRepository } from './SupabasePdfRepository';
+import { SupabaseRdoAssinadoRepository } from './SupabaseRdoAssinadoRepository';
 
 /**
  * Raiz de composição: o ÚNICO lugar do app que sabe qual implementação de
@@ -22,3 +23,11 @@ export const relatorioRepository = MODO_OFFLINE
  * @type {import('./SupabasePdfRepository').SupabasePdfRepository | null}
  */
 export const pdfRepository = !MODO_OFFLINE && supabase ? new SupabasePdfRepository(supabase) : null;
+
+/**
+ * RDOs assinados (PDF assinado ou e-mail de aceite do cliente). Só online,
+ * como os PDFs: com `null`, as telas não mostram os botões.
+ *
+ * @type {import('./SupabaseRdoAssinadoRepository').SupabaseRdoAssinadoRepository | null}
+ */
+export const rdoAssinadoRepository = !MODO_OFFLINE && supabase ? new SupabaseRdoAssinadoRepository(supabase) : null;
