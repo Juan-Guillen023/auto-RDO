@@ -11,10 +11,16 @@ import { validarAtividades, validarAtividadesTimesheet } from '../utils/diasUtil
  * @property {string} mensagemErro - exibida se `executar` falhar
  */
 
-/** Ex: RDO_ACME_12-03-2026.pdf ou RDO_ACME_10-03-2026_a_14-03-2026.pdf */
-export function nomeDoArquivo(prefixo, { cliente, dataInicio, dataFim }) {
+/**
+ * Ex: RDO_ACME_12-03-2026.pdf ou RDO_ACME_10-03-2026_a_14-03-2026.pdf
+ * O PDF de um único dia leva a data desse dia, mesmo que o cabeçalho mostre
+ * o período inteiro — senão colidiria com o nome do PDF do período.
+ */
+export function nomeDoArquivo(prefixo, { cliente, dataInicio, dataFim, dias }) {
   const nomeCliente = (cliente || 'sem-cliente').trim().replace(/\s+/g, '_');
-  const periodo = dataInicio === dataFim ? dataInicio : `${dataInicio}_a_${dataFim}`;
+  const periodo = dias?.length === 1
+    ? dias[0].data
+    : dataInicio === dataFim ? dataInicio : `${dataInicio}_a_${dataFim}`;
   return `${prefixo}_${nomeCliente}_${periodo.replaceAll('/', '-')}.pdf`;
 }
 

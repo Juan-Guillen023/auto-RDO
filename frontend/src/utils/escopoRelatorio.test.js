@@ -9,10 +9,10 @@ test('período: envia todos os dias e as datas originais', () => {
   expect(recortarPayload(campos, dias, ESCOPO_PERIODO)).toEqual({ ...campos, dias });
 });
 
-test('um dia: o período do documento vira aquele dia', () => {
+test('um dia: envia só aquele dia, mas mantém o período completo no cabeçalho', () => {
   const payload = recortarPayload(campos, dias, '02/09/2026');
-  expect(payload.dataInicio).toBe('02/09/2026');
-  expect(payload.dataFim).toBe('02/09/2026');
+  expect(payload.dataInicio).toBe('01/09/2026');
+  expect(payload.dataFim).toBe('03/09/2026');
   expect(payload.dias).toEqual([{ data: '02/09/2026' }]);
 });
 
