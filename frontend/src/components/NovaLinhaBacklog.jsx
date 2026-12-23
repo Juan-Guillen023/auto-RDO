@@ -25,15 +25,17 @@ function interpretarFormulario(colunas, digitados) {
 }
 
 /**
- * Formulário de nova linha, montado a partir das colunas editáveis.
+ * Formulário de nova linha, montado a partir das colunas editáveis. As ocultas
+ * não aparecem, mas são gravadas com o valor padrão delas.
  * @param {{
  *   colunas: import('../constants/backlog').Coluna[],
+ *   ocultas: import('../constants/backlog').Coluna[],
  *   enviando: boolean,
  *   onAdicionar: (valores: Record<string, string | number | null>) => void,
  *   onCancelar: () => void,
  * }} props
  */
-function NovaLinhaBacklog({ colunas, enviando, onAdicionar, onCancelar }) {
+function NovaLinhaBacklog({ colunas, ocultas, enviando, onAdicionar, onCancelar }) {
   const prefixo = useId();
   const [digitados, setDigitados] = useState(() => (
     Object.fromEntries(colunas.map(({ chave, padrao }) => [chave, padrao ?? '']))
@@ -51,7 +53,7 @@ function NovaLinhaBacklog({ colunas, enviando, onAdicionar, onCancelar }) {
     <form className={formulario.cartao} onSubmit={handleSubmit} aria-label="Nova linha" noValidate>
       <h2 className={formulario.titulo}>Nova linha</h2>
       <div className={styles.grade}>
-        {colunas.map((coluna) => {
+        {colunas.filter((coluna) => !ocultas.includes(coluna)).map((coluna) => {
           const { chave, rotulo, obrigatoria } = coluna;
           const id = `${prefixo}-${chave}`;
           return (

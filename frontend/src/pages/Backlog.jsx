@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
+import ColunasExcluidas from '../components/ColunasExcluidas';
 import NovaLinhaBacklog from '../components/NovaLinhaBacklog';
 import TabelaBacklog from '../components/TabelaBacklog';
 import { SugestoesBacklog } from '../components/CampoBacklog';
-import { COLUNAS, COLUNAS_EDITAVEIS, horasTotais } from '../constants/backlog';
+import { COLUNAS_EDITAVEIS, horasTotais } from '../constants/backlog';
 import { useBacklog } from '../hooks/useBacklog';
+import { useColunasBacklog } from '../hooks/useColunasBacklog';
 import { useFiltrosBacklog } from '../hooks/useFiltrosBacklog';
 import { TIPOS } from '../utils/tiposDeColuna';
 import base from './ListaRelatorios.module.css';
@@ -16,14 +18,18 @@ const contarLinhas = (n) => (n === 1 ? '1 linha' : `${n} linhas`);
  * Tela do admin: o backlog de serviços, editável como numa planilha.
  * @param {{
  *   repositorio: import('../repositories/SupabaseBacklogRepository').SupabaseBacklogRepository,
+ *   colunasRepository: import('../repositories/SupabaseColunasBacklogRepository').SupabaseColunasBacklogRepository,
  *   onVoltar: () => void,
  * }} props
  */
-function Backlog({ repositorio, onVoltar }) {
+function Backlog({ repositorio, colunasRepository, onVoltar }) {
   const backlog = useBacklog(repositorio);
-  const filtro = useFiltrosBacklog(backlog.linhas);
+  const colunas = useColunasBacklog(colunasRepository);
+  const filtro = useFiltrosBacklog(backlog.linhas, colunas.visiveis);
+  const estado = colunas.carregando && backlog.estado === 'pronto' ? 'carregando' : backlog.estado;
   const [selecionadas, setSelecionadas] = useState(() => new Set());
   const [adicionando, setAdicionando] = useState(false);
+  const [editandoColunas, setEditandoColunas] = useState(false);
   const [aviso, setAviso] = useState(null); // { texto, linhaId? }
 
   // Só vale o que está à vista: ninguém remove sem querer uma linha que o filtro escondeu
@@ -34,6 +40,11 @@ function Backlog({ repositorio, onVoltar }) {
     if (!novas.delete(id)) novas.add(id);
     return novas;
   }), []);
+
+  const handleExcluirColuna = (chave) => {
+    filtro.filtrarColuna(chave, null); // senão o filtro voltaria junto com a coluna
+    colunas.ocultar(chave);
+  };
 
   const handleAdicionar = async (valores) => {
     setAviso(null);
@@ -65,28 +76,32 @@ function Backlog({ repositorio, onVoltar }) {
       </header>
 
       {backlog.erro && <p className={base.erro} role="alert">{backlog.erro}</p>}
+      {colunas.erro && <p className={base.erro} role="alert">{colunas.erro}</p>}
       {aviso && <p className={botoes.aviso} role="status">{aviso.texto}</p>}
 
-      {backlog.estado === 'carregando' && <p className={base.vazio}>Carregando o backlog...</p>}
-      {backlog.estado === 'erro' && (
+      {estado === 'carregando' && <p className={base.vazio}>Carregando o backlog...</p>}
+      {estado === 'erro' && (
         <p className={base.erro} role="alert">
           Não foi possível carregar o backlog.{' '}
           <button type="button" className={base.btnLink} onClick={backlog.recarregar}>Tentar novamente</button>
         </p>
       )}
 
-      {backlog.estado === 'pronto' && (
+      {estado === 'pronto' && (
         <>
           <SugestoesBacklog colunas={COLUNAS_EDITAVEIS} linhas={backlog.linhas} />
 
           {adicionando && (
             <NovaLinhaBacklog
               colunas={COLUNAS_EDITAVEIS}
+              ocultas={colunas.ocultas}
               enviando={backlog.enviando}
               onAdicionar={handleAdicionar}
               onCancelar={() => setAdicionando(false)}
             />
           )}
+
+          <Totais linhas={filtro.visiveis} />
 
           <div className={styles.barra}>
             <input
@@ -100,20 +115,31 @@ function Backlog({ repositorio, onVoltar }) {
             {filtro.filtrando && (
               <button type="button" className={botoes.btnSecundario} onClick={filtro.limpar}>Limpar filtros</button>
             )}
-            <Totais linhas={filtro.visiveis} />
             {paraRemover.length > 0 && (
               <button type="button" className={botoes.btnRecusar} onClick={handleRemover} disabled={backlog.enviando}>
                 Remover {contarLinhas(paraRemover.length)}
               </button>
             )}
+            <button
+              type="button"
+              className={botoes.btnSecundario}
+              aria-pressed={editandoColunas}
+              onClick={() => setEditandoColunas((editando) => !editando)}
+            >
+              {editandoColunas ? 'Concluir edição' : 'Editar colunas'}
+            </button>
             {!adicionando && (
               <button type="button" className={botoes.btnAprovar} onClick={() => setAdicionando(true)}>+ Nova linha</button>
             )}
           </div>
 
+          {editandoColunas && <ColunasExcluidas colunas={colunas.ocultas} onRestaurar={colunas.restaurar} />}
+
           {/* A tabela continua na tela mesmo sem resultado: é nela que se desfaz o filtro */}
           <TabelaBacklog
-            colunas={COLUNAS}
+            colunas={colunas.visiveis}
+            editandoColunas={editandoColunas}
+            onExcluirColuna={handleExcluirColuna}
             filtro={filtro}
             selecionadas={selecionadas}
             destacada={aviso?.linhaId ?? null}

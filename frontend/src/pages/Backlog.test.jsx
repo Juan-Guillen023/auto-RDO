@@ -13,6 +13,7 @@ const LINHAS = [
 let raiz;
 let tela;
 let repositorio;
+let colunasRepository;
 
 beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,10 +24,17 @@ beforeEach(async () => {
     alterar: vi.fn().mockResolvedValue(undefined),
     excluir: vi.fn(async (ids) => ids),
   };
+  colunasRepository = {
+    listarOcultas: vi.fn().mockResolvedValue(['fy']),
+    ocultar: vi.fn().mockResolvedValue(undefined),
+    restaurar: vi.fn().mockResolvedValue(undefined),
+  };
   tela = document.createElement('div');
   document.body.append(tela);
   raiz = createRoot(tela);
-  await act(async () => raiz.render(<Backlog repositorio={repositorio} onVoltar={() => {}} />));
+  await act(async () => raiz.render(
+    <Backlog repositorio={repositorio} colunasRepository={colunasRepository} onVoltar={() => {}} />
+  ));
 });
 
 afterEach(async () => {
@@ -163,4 +171,44 @@ test('adiciona uma linha, exigindo SO e cliente', async () => {
   });
   expect(indices()).toHaveLength(4);
   expect(tela.textContent).toContain('Linha da SO 400 adicionada.');
+});
+
+const colunasNaTela = () => [...tela.querySelectorAll('th')].slice(1).map((th) => th.querySelector('span').textContent.trim());
+
+test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
+  expect(colunasNaTela()).not.toContain('FY');
+  await clicar(rotulado('Filtrar Status'));
+  await digitar(rotulado('Buscar em Status'), 'executado');
+  await clicar(botao('Aplicar'));
+
+  await clicar(botao('Editar colunas'));
+  expect(rotulado('Excluir a coluna SO')).toBeNull();
+  await clicar(rotulado('Excluir a coluna Status'));
+  expect(colunasRepository.ocultar).toHaveBeenCalledWith('status');
+  expect(colunasNaTela()).not.toContain('Status');
+  expect(indices()).toHaveLength(3);
+
+  await clicar(rotulado('Trazer de volta Status'));
+  await clicar(rotulado('Trazer de volta FY'));
+  await clicar(botao('Concluir edição'));
+  expect(colunasRepository.restaurar.mock.calls).toEqual([['status'], ['fy']]);
+  expect(colunasNaTela()).toEqual(expect.arrayContaining(['Status', 'FY']));
+  expect(indices()).toHaveLength(3);
+});
+
+test('excluir a coluna que ordena a lista volta à ordem original', async () => {
+  await clicar(rotulado('Filtrar Valor (US$)'));
+  await clicar(botao('↑ Crescente'));
+  await clicar(botao('Editar colunas'));
+  await clicar(rotulado('Excluir a coluna Valor (US$)'));
+  expect(indices()).toEqual(['100/1.1', '200/1.1', '300/1.1']);
+});
+
+test('se o banco recusar, a coluna volta e a tela avisa', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  colunasRepository.ocultar.mockRejectedValue(new Error('RLS'));
+  await clicar(botao('Editar colunas'));
+  await clicar(rotulado('Excluir a coluna Q'));
+  expect(colunasNaTela()).toContain('Q');
+  expect(tela.querySelector('[role="alert"]').textContent).toContain('Não foi possível alterar as colunas');
 });

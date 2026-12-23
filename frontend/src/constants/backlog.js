@@ -21,6 +21,8 @@ const parteFiscal = (parte) => (linha) => calendarioFiscal(linha.data_execucao)?
  * Uma linha do backlog, com os nomes das colunas do banco (migração 010).
  * @typedef {{ id: number, [coluna: string]: string | number | null }} LinhaBacklog
  *
+ * @typedef {'cinza' | 'azul' | 'ciano' | 'violeta' | 'ambar' | 'verde'} Tom
+ *
  * @typedef {{
  *   chave: string,
  *   rotulo: string,
@@ -29,11 +31,13 @@ const parteFiscal = (parte) => (linha) => calendarioFiscal(linha.data_execucao)?
  *   obrigatoria?: boolean,
  *   sugerir?: boolean,
  *   opcoes?: string[],
+ *   tons?: Record<string, Tom>,
  *   padrao?: string,
  *   calcular?: (linha: LinhaBacklog) => string | number | null,
  * }} Coluna
  *
  * - sugerir:  oferece, ao digitar, o que já foi usado na coluna
+ * - tons:     cor da etiqueta de cada opção; sem tom, cinza
  * - calcular: coluna que não existe no banco e por isso não é editável
  */
 
@@ -47,8 +51,9 @@ export const COLUNAS = [
   { chave: 'valor_usd', rotulo: 'Valor (US$)', tipo: TIPOS.moeda, largura: 125 },
   { chave: 'descricao', rotulo: 'Descrição', tipo: TIPOS.textoLongo, largura: 330 },
   {
-    chave: 'area', rotulo: 'Área', tipo: TIPOS.opcoes, largura: 155,
+    chave: 'area', rotulo: 'Área', tipo: TIPOS.opcoes, largura: 165,
     opcoes: ['ANALITICA', 'CORROSÃO', 'INSTRUMENTAÇÃO', 'MEDIÇÃO', 'NÍVEL'],
+    tons: { ANALITICA: 'violeta', CORROSÃO: 'ambar', INSTRUMENTAÇÃO: 'azul', MEDIÇÃO: 'verde', NÍVEL: 'ciano' },
   },
   { chave: 'po_recebido_em', rotulo: 'PO recebida em', tipo: TIPOS.data, largura: 145 },
   { chave: 'proposta', rotulo: 'Proposta', tipo: TIPOS.texto, largura: 120 },
@@ -59,15 +64,19 @@ export const COLUNAS = [
   },
   { chave: 'tecnico', rotulo: 'Técnico', tipo: TIPOS.texto, largura: 180, sugerir: true },
   { chave: 'diarias', rotulo: 'Diárias', tipo: TIPOS.numero, largura: 95 },
-  { chave: 'qtd_tecnicos', rotulo: 'Qtd. técnicos', tipo: TIPOS.numero, largura: 130 },
-  { chave: 'mob', rotulo: 'Mob/Desmob', tipo: TIPOS.numero, largura: 125 },
-  { chave: 'horas', rotulo: 'Horas totais', tipo: TIPOS.numero, largura: 120, calcular: horasTotais },
+  { chave: 'qtd_tecnicos', rotulo: 'Qtd. técnicos', tipo: TIPOS.numero, largura: 140 },
+  { chave: 'mob', rotulo: 'Mob/Desmob', tipo: TIPOS.numero, largura: 135 },
+  { chave: 'horas', rotulo: 'Horas totais', tipo: TIPOS.numero, largura: 130, calcular: horasTotais },
   { chave: 'data_execucao', rotulo: 'Data execução', tipo: TIPOS.data, largura: 145 },
   {
     chave: 'status', rotulo: 'Status', tipo: TIPOS.opcoes, largura: 145, padrao: 'Agendar',
     opcoes: [
       'Agendar', 'Planejado', 'Agendado', 'Confirmado', 'Em execução', 'Executado', 'Medição efetuada', 'Faturado',
     ],
+    tons: {
+      Planejado: 'azul', Agendado: 'azul', Confirmado: 'ciano', 'Em execução': 'ambar',
+      Executado: 'verde', 'Medição efetuada': 'verde', Faturado: 'verde',
+    },
   },
   { chave: 'observacao', rotulo: 'Observação', tipo: TIPOS.textoLongo, largura: 260 },
   { chave: 'docs', rotulo: 'Docs', tipo: TIPOS.texto, largura: 130 },

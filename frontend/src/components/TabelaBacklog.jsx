@@ -12,12 +12,17 @@ const LARGURA_SELECAO = 40;
  *   filtro: ReturnType<typeof import('../hooks/useFiltrosBacklog').useFiltrosBacklog>,
  *   selecionadas: Set<number>,
  *   destacada: number | null,
+ *   editandoColunas: boolean,
+ *   onExcluirColuna: (chave: string) => void,
  *   onSelecionar: (id: number) => void,
  *   onSelecionarVisiveis: (marcar: boolean) => void,
  *   onAlterar: (linha: object, chave: string, valor: string | number | null) => void,
  * }} props
  */
-function TabelaBacklog({ colunas, filtro, selecionadas, destacada, onSelecionar, onSelecionarVisiveis, onAlterar }) {
+function TabelaBacklog({
+  colunas, filtro, selecionadas, destacada, editandoColunas,
+  onExcluirColuna, onSelecionar, onSelecionarVisiveis, onAlterar,
+}) {
   const [menu, setMenu] = useState(null); // { coluna, ancora }
   const fecharMenu = useCallback(() => setMenu(null), []);
 
@@ -43,14 +48,17 @@ function TabelaBacklog({ colunas, filtro, selecionadas, destacada, onSelecionar,
                   onChange={() => onSelecionarVisiveis(!todasSelecionadas)}
                 />
               </th>
-              {colunas.map((coluna) => (
-                <Cabecalho
-                  key={coluna.chave}
-                  coluna={coluna}
-                  filtrada={Boolean(filtro.filtros[coluna.chave])}
-                  ordem={filtro.ordem}
-                  onAbrir={(ancora) => setMenu({ coluna, ancora })}
-                />
+              {colunas.map((coluna) => (editandoColunas
+                ? <CabecalhoEmEdicao key={coluna.chave} coluna={coluna} onExcluir={onExcluirColuna} />
+                : (
+                  <Cabecalho
+                    key={coluna.chave}
+                    coluna={coluna}
+                    filtrada={Boolean(filtro.filtros[coluna.chave])}
+                    ordem={filtro.ordem}
+                    onAbrir={(ancora) => setMenu({ coluna, ancora })}
+                  />
+                )
               ))}
             </tr>
           </thead>
@@ -101,8 +109,32 @@ function Cabecalho({ coluna, filtrada, ordem, onAbrir }) {
         onClick={(e) => onAbrir(e.currentTarget.getBoundingClientRect())}
       >
         <span>{coluna.rotulo} {SETAS[direcao]}</span>
-        <span aria-hidden="true">{filtrada ? '▼' : '▽'}</span>
+        <svg className={styles.funil} viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+          <path d="M2 3h12L9.5 8.4V13l-3-1.6v-3z" />
+        </svg>
       </button>
+    </th>
+  );
+}
+
+/** Sem as colunas obrigatórias não dá para cadastrar uma linha: essas ficam. */
+function CabecalhoEmEdicao({ coluna, onExcluir }) {
+  return (
+    <th className={styles.emEdicao}>
+      <div className={styles.tituloEmEdicao}>
+        <span>{coluna.rotulo}</span>
+        {!coluna.obrigatoria && (
+          <button
+            type="button"
+            className={styles.btnExcluirColuna}
+            aria-label={`Excluir a coluna ${coluna.rotulo}`}
+            title="Excluir coluna"
+            onClick={() => onExcluir(coluna.chave)}
+          >
+            ×
+          </button>
+        )}
+      </div>
     </th>
   );
 }

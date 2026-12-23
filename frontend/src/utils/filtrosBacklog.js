@@ -44,8 +44,8 @@ function compararCelulas(coluna, sentido) {
  * @returns {LinhaBacklog[]}
  */
 export function ordenarLinhas(linhas, colunas, ordem) {
-  if (!ordem) return linhas;
-  const coluna = colunas.find(({ chave }) => chave === ordem.chave);
+  const coluna = colunas.find(({ chave }) => chave === ordem?.chave);
+  if (!coluna) return linhas; // sem ordem, ou a coluna dela foi excluída
   return linhas.toSorted(compararCelulas(coluna, ordem.direcao === 'asc' ? 1 : -1));
 }
 

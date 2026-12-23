@@ -15,13 +15,14 @@ export class ValorInvalidoError extends Error {
  * @typedef {{
  *   campo: 'texto' | 'textoLongo' | 'data' | 'opcoes',
  *   numerico?: boolean,
- *   link?: boolean,
+ *   exibicao?: 'etiqueta' | 'link',
  *   formatar: (valor: any) => string,
  *   paraCampo: (valor: any) => string,
  *   interpretar: (digitado: string) => any,
  *   comparar: (a: any, b: any) => number,
  * }} TipoDeColuna
  *
+ * - exibicao:    como a célula se apresenta; sem ela, texto simples
  * - formatar:    valor como aparece na célula e na lista do filtro
  * - paraCampo:   valor como começa no campo de edição
  * - interpretar: texto do campo -> valor a gravar; vazio vira null
@@ -88,8 +89,8 @@ const data = {
 export const TIPOS = Object.freeze({
   texto,
   textoLongo: { ...texto, campo: 'textoLongo' },
-  opcoes: { ...texto, campo: 'opcoes' },
-  link: { ...texto, link: true },
+  opcoes: { ...texto, campo: 'opcoes', exibicao: 'etiqueta' },
+  link: { ...texto, exibicao: 'link' },
   numero: criarNumero({ maximumFractionDigits: 2 }),
   moeda: criarNumero({ minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   data,

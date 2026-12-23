@@ -3,13 +3,14 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { backlogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository } = vi.hoisted(() => ({
+const { backlogRepository, colunasBacklogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository } = vi.hoisted(() => ({
+  colunasBacklogRepository: { listarOcultas: vi.fn().mockResolvedValue([]) },
   backlogRepository: { listar: vi.fn().mockReturnValue(new Promise(() => {})) },
   relatorioRepository: { listar: vi.fn() },
   pdfRepository: { baixar: vi.fn() },
   rdoAssinadoRepository: { listar: vi.fn(), baixar: vi.fn(), enviar: vi.fn(), excluir: vi.fn() },
 }));
-vi.mock('./repositories', () => ({ backlogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository }));
+vi.mock('./repositories', () => ({ backlogRepository, colunasBacklogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository }));
 vi.mock('./services/perfilService', () => ({ carregarPerfil: vi.fn() }));
 vi.mock('./services/solicitacoesService', () => ({
   DECISOES: ['tecnico', 'visualizador', 'recusar'],

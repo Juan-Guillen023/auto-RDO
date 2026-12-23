@@ -57,12 +57,34 @@ function CelulaBacklog({ coluna, linha, onAlterar }) {
 
 const juntar = (classes) => classes.filter(Boolean).join(' ');
 
+/** Uma apresentação para cada `exibicao` da estratégia de tipo (utils/tiposDeColuna). */
+const EXIBICOES = {
+  etiqueta: (texto, coluna) => <span className={`${styles.etiqueta} ${styles[coluna.tons?.[texto] ?? 'cinza']}`}>{texto}</span>,
+  // Só http(s): um "javascript:" digitado na célula não pode virar link
+  link: (texto) => (/^https?:\/\//i.test(texto) ? <BotaoDoLink endereco={texto} /> : texto),
+};
+
 function Conteudo({ coluna, linha }) {
   const texto = textoDaCelula(coluna, linha);
-  // Só http(s): um "javascript:" digitado na célula não pode virar link
-  if (!coluna.tipo.link || !/^https?:\/\//i.test(texto)) return texto;
+  const exibir = EXIBICOES[coluna.tipo.exibicao];
+  return texto && exibir ? exibir(texto, coluna) : texto;
+}
+
+function BotaoDoLink({ endereco }) {
   return (
-    <a href={texto} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>Abrir</a>
+    <a
+      className={styles.botaoLink}
+      href={endereco}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Abrir o documento em outra aba"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <path d="M4 1.75h5L12.5 5.2v9H4zM9 1.75V5.2h3.5M6.2 8.3h4.1M6.2 10.9h4.1" />
+      </svg>
+      Abrir doc
+    </a>
   );
 }
 
