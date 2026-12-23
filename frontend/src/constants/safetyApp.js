@@ -21,6 +21,12 @@ const PAUSAS = {
     instrucao: 'No Chrome que o bot abriu, confira se você está logado no Site Safety.',
     botao: 'Estou logado, começar',
   },
+  assinatura_final: {
+    titulo: 'Revise e assine todas',
+    instrucao: 'No Chrome do bot há uma aba por job, com o número no título. Em cada uma, confira o cliente e as respostas, assine e envie. Só depois continue: essas abas serão fechadas.',
+    botao: 'Já revisei, assinei e enviei todas',
+  },
+  // Versão do bot que para a cada job
   assinatura: {
     titulo: 'Revise e assine',
     instrucao: 'No Chrome do bot, revise as respostas, assine e envie o formulário. Só depois continue.',

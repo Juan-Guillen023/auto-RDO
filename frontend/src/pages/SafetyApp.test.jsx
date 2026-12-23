@@ -19,7 +19,7 @@ const planilhaCom = (...jobs) => ({
 });
 const PARADO = { execucao: 0, estado: 'parado', pausa: null, linhas: [], total: 0 };
 const ASSINATURA = {
-  execucao: 1, estado: 'aguardando', pausa: { numero: 7, tipo: 'assinatura', texto: 'PAUSA...' }, linhas: ['Job 989261'], total: 1,
+  execucao: 1, estado: 'aguardando', pausa: { numero: 7, tipo: 'assinatura_final', texto: 'PAUSA...' }, linhas: ['Job 989261'], total: 1,
 };
 
 let raiz;
@@ -94,7 +94,7 @@ test('roda, mostra o log e continua a pausa que está na tela', async () => {
   await avancar(1000);
   expect(tela.querySelector('pre').textContent).toBe('Job 989261');
 
-  await clicar('Já revisei, assinei e enviei');
+  await clicar('Já revisei, assinei e enviei todas');
   expect(servico.continuar).toHaveBeenCalledWith(7);
 });
 

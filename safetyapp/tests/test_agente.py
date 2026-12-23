@@ -88,17 +88,17 @@ class TesteExecucao(ComPastaDoBot):
         n = self.esperar_pausa("login")
         self.execucao.continuar(n)
         for _ in range(2):
-            n = self.esperar_pausa("assinatura", n)
+            n = self.esperar_pausa("assinatura_final", n)
             self.execucao.continuar(n)
         self.esperar_estado("concluido")  # o "ENTER para fechar" é respondido sozinho
-        self.assertIn("2026 INFO    Job 2 concluída.", self.execucao.situacao()["linhas"])
+        self.assertIn("2026 INFO    Job 2 pronta para assinar.", self.execucao.situacao()["linhas"])
 
-    def test_clique_repetido_nao_confirma_a_job_seguinte(self):
+    def test_clique_repetido_nao_confirma_o_lote_seguinte(self):
         self.execucao.iniciar()
         self.execucao.continuar(self.esperar_pausa("login"))
-        primeira = self.esperar_pausa("assinatura")
+        primeira = self.esperar_pausa("assinatura_final")
         self.execucao.continuar(primeira)
-        segunda = self.esperar_pausa("assinatura", primeira)
+        segunda = self.esperar_pausa("assinatura_final", primeira)
         with self.assertRaises(AcaoInvalida):
             self.execucao.continuar(primeira)
         self.assertEqual(self.execucao.situacao()["pausa"]["numero"], segunda)
@@ -131,6 +131,10 @@ class TestePausas(unittest.TestCase):
     def test_linha_comum_ou_incompleta_nao_e_pausa(self):
         self.assertIsNone(reconhecer_pausa("INFO botao 'Search'"))
         self.assertIsNone(reconhecer_pausa("Aperte ENTER para come"))
+
+    def test_bot_antigo_que_pausa_a_cada_job_continua_funcionando(self):
+        texto = "   PAUSA em 'Assinatura': revise, assine e envie no navegador. Depois aperte ENTER... "
+        self.assertEqual(reconhecer_pausa(texto).nome, "assinatura")
 
     def test_pergunta_desconhecida_vira_generica(self):
         self.assertEqual(reconhecer_pausa("ENTER para clicar em 'Save'... ").nome, "generica")

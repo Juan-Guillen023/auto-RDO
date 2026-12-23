@@ -14,6 +14,7 @@ class TipoDePausa:
 
 
 TIPOS_DE_PAUSA = (
+    TipoDePausa("assinatura_final", "PAUSA FINAL"),
     TipoDePausa("assinatura", "revise, assine e envie"),
     TipoDePausa("login", "Confira se você está logado"),
     TipoDePausa("excel_aberto", "está aberto no Excel"),
