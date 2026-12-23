@@ -95,10 +95,10 @@ export const COLUNAS = [
 
 const colunaDe = (chave) => COLUNAS.find((coluna) => coluna.chave === chave);
 
-/** As únicas colunas da visão parcial, que já mostra uma área por vez. */
+/** As únicas colunas da visão parcial. A área vem logo após a SO, para aparecer sem rolar. */
 export const COLUNAS_DA_VISAO_PARCIAL = [
-  'so', 'cliente', 'vendedor', 'valor_usd', 'descricao', 'po_contrato', 'diarias', 'qtd_tecnicos', 'mob', 'status',
-  'docs_url',
+  'so', 'area', 'cliente', 'vendedor', 'valor_usd', 'descricao', 'po_contrato', 'diarias', 'qtd_tecnicos', 'mob',
+  'status', 'docs_url',
 ].map(colunaDe);
 
 export const COLUNA_AREA = colunaDe('area');
