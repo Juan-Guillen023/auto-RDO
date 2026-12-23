@@ -225,7 +225,7 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
   expect(cartao('Sem área').textContent).toContain('2 SOs');
   await clicar(cartao('NÍVEL'));
   expect(textosDoCabecalho()).toEqual([
-    'SO', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
+    'SO', 'Área', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
     'Mob/Desmob', 'Status', 'Link dos docs',
   ]);
   expect(primeiraColuna()).toEqual(['100']);
