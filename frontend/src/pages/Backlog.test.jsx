@@ -222,7 +222,7 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
   await clicar(botao('Parcial'));
   expect(tela.querySelector('table')).toBeNull();
 
-  expect(cartao('Sem área').textContent).toContain('2 Linhas');
+  expect(cartao('Sem área').textContent).toContain('2 SOs');
   await clicar(cartao('NÍVEL'));
   expect(textosDoCabecalho()).toEqual([
     'SO', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
@@ -262,4 +262,15 @@ test('a visão parcial não deixa alterar nada', async () => {
   expect(tela.querySelector('input[type="checkbox"]')).toBeNull();
   expect(botao('+ Nova linha')).toBeUndefined();
   expect(botao('Editar colunas')).toBeUndefined();
+});
+
+test('a visão parcial junta as linhas da mesma SO e destaca o que diverge', async () => {
+  await editar(1, 'SO', '100');
+  await clicar(botao('Parcial'));
+  await clicar(cartao('Sem área'));
+  expect(primeiraColuna()).toEqual(['100', '300']);
+  expect(celula(0, 'Valor').textContent).toBe('1.500,00');
+  expect(celula(0, 'Diárias').textContent).toBe('2');
+  expect(celula(0, 'Diárias').title).toContain('2 | 1');
+  expect(celula(0, 'Qtd. técnicos').title).toBe('1');
 });

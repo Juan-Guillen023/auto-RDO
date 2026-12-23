@@ -104,6 +104,12 @@
   color: #64748b;
 }
 
+/* Linhas da mesma SO que não concordam; o title mostra todos os valores */
+.tabela td.divergente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 .editavel {
   cursor: text;
 }

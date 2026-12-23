@@ -33,13 +33,19 @@ const parteFiscal = (parte) => (linha) => calendarioFiscal(linha.data_execucao)?
  *   opcoes?: string[],
  *   tons?: Record<string, Tom>,
  *   padrao?: string,
+ *   consolidar?: (valores: any[]) => any,
  *   calcular?: (linha: LinhaBacklog) => string | number | null,
  * }} Coluna
  *
  * - sugerir:  oferece, ao digitar, o que já foi usado na coluna
  * - tons:     cor da etiqueta de cada opção; sem tom, cinza
+ * - consolidar: junta os valores (preenchidos) das linhas de uma SO na visão
+ *   parcial; sem ele, vale o primeiro
  * - calcular: coluna que não existe no banco e por isso não é editável
  */
+
+/** @param {number[]} valores - nenhum preenchido continua vazio, e não zero */
+const somarValores = (valores) => (valores.length > 0 ? valores.reduce((soma, valor) => soma + valor, 0) : null);
 
 /** Colunas da aba, na ordem da planilha. @type {Coluna[]} */
 export const COLUNAS = [
@@ -48,7 +54,7 @@ export const COLUNAS = [
   { chave: 'cliente', rotulo: 'Cliente', tipo: TIPOS.texto, largura: 270, obrigatoria: true, sugerir: true },
   { chave: 'cidade', rotulo: 'Cidade', tipo: TIPOS.texto, largura: 160, sugerir: true },
   { chave: 'vendedor', rotulo: 'Sales Person', tipo: TIPOS.texto, largura: 190, sugerir: true },
-  { chave: 'valor_usd', rotulo: 'Valor (US$)', tipo: TIPOS.moeda, largura: 125 },
+  { chave: 'valor_usd', rotulo: 'Valor (US$)', tipo: TIPOS.moeda, largura: 125, consolidar: somarValores },
   { chave: 'descricao', rotulo: 'Descrição', tipo: TIPOS.textoLongo, largura: 330 },
   {
     chave: 'area', rotulo: 'Área', tipo: TIPOS.opcoes, largura: 165,

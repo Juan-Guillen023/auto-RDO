@@ -3,8 +3,9 @@ import BarraBacklog from './BarraBacklog';
 import TabelaBacklog from './TabelaBacklog';
 import { COLUNAS_DA_VISAO_PARCIAL, COLUNA_AREA } from '../constants/backlog';
 import { useFiltrosBacklog } from '../hooks/useFiltrosBacklog';
+import { consolidarPorSo } from '../utils/consolidarPorSo';
 import { TIPOS } from '../utils/tiposDeColuna';
-import { agruparPorArea, contarSos, somar } from '../utils/totaisBacklog';
+import { agruparPorArea, somar } from '../utils/totaisBacklog';
 import base from '../pages/ListaRelatorios.module.css';
 import botoes from '../pages/SolicitacoesAcesso.module.css';
 import styles from './VisaoParcialBacklog.module.css';
@@ -14,12 +15,15 @@ const tomDaArea = (area) => styles[COLUNA_AREA.tons[area] ?? 'cinza'];
 
 /**
  * Só consulta: um card por área. Cada card selecionado abre, abaixo, uma
- * tabela própria com as linhas da área e menos colunas.
+ * tabela própria com uma linha por SO da área e menos colunas.
  * @param {{ backlog: ReturnType<typeof import('../hooks/useBacklog').useBacklog> }} props
  */
 function VisaoParcialBacklog({ backlog }) {
   const [abertas, setAbertas] = useState(() => new Set()); // '' = linhas sem área
-  const grupos = useMemo(() => agruparPorArea(backlog.linhas), [backlog.linhas]);
+  const grupos = useMemo(() => (
+    agruparPorArea(backlog.linhas)
+      .map(({ area, linhas }) => ({ area, linhas: consolidarPorSo(linhas, COLUNAS_DA_VISAO_PARCIAL) }))
+  ), [backlog.linhas]);
 
   const alternar = (area) => setAbertas((atuais) => {
     const novas = new Set(atuais);
@@ -47,11 +51,10 @@ function VisaoParcialBacklog({ backlog }) {
   );
 }
 
-/** Totais de um conjunto de linhas, no card e no título da tabela. */
+/** Totais de um conjunto de SOs, no card e no título da tabela. */
 function Resumo({ linhas }) {
   const totais = [
-    ['Linhas', linhas.length],
-    ['SOs', contarSos(linhas)],
+    ['SOs', linhas.length],
     ['Diárias', somar(linhas, (linha) => linha.diarias)],
   ];
   return (
@@ -89,7 +92,7 @@ function LinhasDaArea({ area, linhas, onFechar }) {
       <BarraBacklog filtro={filtro} />
       <TabelaBacklog colunas={COLUNAS_DA_VISAO_PARCIAL} filtro={filtro} />
       {filtro.visiveis.length === 0 && (
-        <p className={base.vazio}>{filtro.filtrando ? 'Nenhuma linha com esses filtros.' : 'Nenhuma linha nesta área.'}</p>
+        <p className={base.vazio}>{filtro.filtrando ? 'Nenhuma SO com esses filtros.' : 'Nenhuma SO nesta área.'}</p>
       )}
     </section>
   );

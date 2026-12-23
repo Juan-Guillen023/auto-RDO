@@ -18,7 +18,7 @@ const VISOES = {
   },
   parcial: {
     rotulo: 'Parcial',
-    instrucao: 'Só para consulta. Selecione uma ou mais áreas para ver as linhas.',
+    instrucao: 'Só para consulta. Selecione uma ou mais áreas para ver as SOs. Em amarelo, o que muda entre as linhas da mesma SO.',
     Visao: VisaoParcialBacklog,
   },
 };

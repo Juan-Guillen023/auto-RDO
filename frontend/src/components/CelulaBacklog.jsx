@@ -21,8 +21,12 @@ function CelulaBacklog({ coluna, linha, onAlterar }) {
     return <td className={juntar(classes)} title="Calculado automaticamente">{textoDaCelula(coluna, linha)}</td>;
   }
   if (!onAlterar) {
+    const divergentes = linha.divergencias?.[coluna.chave];
     return (
-      <td className={juntar(classes)} title={textoDaCelula(coluna, linha) || undefined}>
+      <td
+        className={juntar([...classes, divergentes && styles.divergente])}
+        title={divergentes ? descreverDivergencia(coluna, divergentes) : textoDaCelula(coluna, linha) || undefined}
+      >
         <Conteudo coluna={coluna} linha={linha} />
       </td>
     );
@@ -61,6 +65,10 @@ function CelulaBacklog({ coluna, linha, onAlterar }) {
     </td>
   );
 }
+
+const descreverDivergencia = (coluna, valores) => (
+  `As linhas desta SO têm valores diferentes: ${valores.map(coluna.tipo.formatar).join(' | ')}`
+);
 
 const juntar = (classes) => classes.filter(Boolean).join(' ');
 
