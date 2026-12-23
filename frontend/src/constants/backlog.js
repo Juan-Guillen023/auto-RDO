@@ -87,6 +87,16 @@ export const COLUNAS = [
   { chave: 'w', rotulo: 'W', tipo: TIPOS.texto, largura: 70, calcular: parteFiscal('w') },
 ];
 
+const colunaDe = (chave) => COLUNAS.find((coluna) => coluna.chave === chave);
+
+/** As únicas colunas da visão parcial, que já mostra uma área por vez. */
+export const COLUNAS_DA_VISAO_PARCIAL = [
+  'so', 'cliente', 'vendedor', 'valor_usd', 'descricao', 'po_contrato', 'diarias', 'qtd_tecnicos', 'mob', 'status',
+  'docs_url',
+].map(colunaDe);
+
+export const COLUNA_AREA = colunaDe('area');
+
 export const COLUNAS_EDITAVEIS = COLUNAS.filter((coluna) => !coluna.calcular);
 
 /** @param {Coluna} coluna @param {LinhaBacklog} linha */

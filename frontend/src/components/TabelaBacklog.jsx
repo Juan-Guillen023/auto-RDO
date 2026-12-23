@@ -4,50 +4,55 @@ import FiltroDeColuna from './FiltroDeColuna';
 import styles from './TabelaBacklog.module.css';
 
 const LARGURA_SELECAO = 40;
+const NENHUMA = new Set();
 
 /**
- * Tabela do backlog, com filtro em cada coluna, seleção e edição na célula.
+ * Tabela do backlog, com filtro em cada coluna. Seleção e edição são opcionais:
+ * sem `onAlterar`, a tabela é só de consulta.
  * @param {{
  *   colunas: import('../constants/backlog').Coluna[],
  *   filtro: ReturnType<typeof import('../hooks/useFiltrosBacklog').useFiltrosBacklog>,
- *   selecionadas: Set<number>,
- *   destacada: number | null,
- *   editandoColunas: boolean,
- *   onExcluirColuna: (chave: string) => void,
- *   onSelecionar: (id: number) => void,
- *   onSelecionarVisiveis: (marcar: boolean) => void,
- *   onAlterar: (linha: object, chave: string, valor: string | number | null) => void,
+ *   selecionadas?: Set<number>,
+ *   destacada?: number | null,
+ *   editandoColunas?: boolean,
+ *   onExcluirColuna?: (chave: string) => void,
+ *   onSelecionar?: (id: number) => void,
+ *   onSelecionarVisiveis?: (marcar: boolean) => void,
+ *   onAlterar?: (linha: object, chave: string, valor: string | number | null) => void,
  * }} props
  */
 function TabelaBacklog({
-  colunas, filtro, selecionadas, destacada, editandoColunas,
+  colunas, filtro, selecionadas = NENHUMA, destacada = null, editandoColunas = false,
   onExcluirColuna, onSelecionar, onSelecionarVisiveis, onAlterar,
 }) {
   const [menu, setMenu] = useState(null); // { coluna, ancora }
   const fecharMenu = useCallback(() => setMenu(null), []);
 
   const { visiveis } = filtro;
+  const editavel = Boolean(onAlterar);
   const todasSelecionadas = visiveis.length > 0 && visiveis.every(({ id }) => selecionadas.has(id));
-  const larguraTotal = colunas.reduce((soma, { largura }) => soma + largura, LARGURA_SELECAO);
+  const larguraTotal = colunas.reduce((soma, { largura }) => soma + largura, editavel ? LARGURA_SELECAO : 0);
 
   return (
     <>
       <div className={styles.rolagem} onScroll={menu ? fecharMenu : undefined}>
-        <table className={styles.tabela} style={{ width: larguraTotal }}>
+        <table className={`${styles.tabela} ${editavel ? styles.comSelecao : ''}`} style={{ width: larguraTotal }}>
           <colgroup>
-            <col style={{ width: LARGURA_SELECAO }} />
+            {editavel && <col style={{ width: LARGURA_SELECAO }} />}
             {colunas.map(({ chave, largura }) => <col key={chave} style={{ width: largura }} />)}
           </colgroup>
           <thead>
             <tr>
-              <th className={styles.selecao}>
-                <input
-                  type="checkbox"
-                  aria-label="Selecionar todas as linhas visíveis"
-                  checked={todasSelecionadas}
-                  onChange={() => onSelecionarVisiveis(!todasSelecionadas)}
-                />
-              </th>
+              {editavel && (
+                <th className={styles.selecao}>
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todas as linhas visíveis"
+                    checked={todasSelecionadas}
+                    onChange={() => onSelecionarVisiveis(!todasSelecionadas)}
+                  />
+                </th>
+              )}
               {colunas.map((coluna) => (editandoColunas
                 ? <CabecalhoEmEdicao key={coluna.chave} coluna={coluna} onExcluir={onExcluirColuna} />
                 : (
@@ -146,14 +151,16 @@ const Linha = memo(function Linha({ linha, colunas, selecionada, destacada, onSe
   const classe = [selecionada && styles.selecionada, destacada && styles.destacada].filter(Boolean).join(' ');
   return (
     <tr ref={destacada ? rolarAteAqui : undefined} className={classe}>
-      <td className={styles.selecao}>
-        <input
-          type="checkbox"
-          aria-label={`Selecionar ${linha.indice || `SO ${linha.so}`}`}
-          checked={selecionada}
-          onChange={() => onSelecionar(linha.id)}
-        />
-      </td>
+      {onAlterar && (
+        <td className={styles.selecao}>
+          <input
+            type="checkbox"
+            aria-label={`Selecionar ${linha.indice || `SO ${linha.so}`}`}
+            checked={selecionada}
+            onChange={() => onSelecionar(linha.id)}
+          />
+        </td>
+      )}
       {colunas.map((coluna) => (
         <CelulaBacklog key={coluna.chave} coluna={coluna} linha={linha} onAlterar={onAlterar} />
       ))}

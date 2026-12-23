@@ -5,11 +5,11 @@ import { ValorInvalidoError } from '../utils/tiposDeColuna';
 import styles from './TabelaBacklog.module.css';
 
 /**
- * Célula do backlog: clique (ou Enter) edita; Enter ou sair do campo grava; Esc desiste.
+ * Célula do backlog. Sem `onAlterar` é só leitura; com ele, clique (ou Enter) edita; Enter ou sair do campo grava; Esc desiste.
  * @param {{
  *   coluna: import('../constants/backlog').Coluna,
  *   linha: import('../constants/backlog').LinhaBacklog,
- *   onAlterar: (linha: object, chave: string, valor: string | number | null) => void,
+ *   onAlterar?: (linha: object, chave: string, valor: string | number | null) => void,
  * }} props
  */
 function CelulaBacklog({ coluna, linha, onAlterar }) {
@@ -19,6 +19,13 @@ function CelulaBacklog({ coluna, linha, onAlterar }) {
 
   if (coluna.calcular) {
     return <td className={juntar(classes)} title="Calculado automaticamente">{textoDaCelula(coluna, linha)}</td>;
+  }
+  if (!onAlterar) {
+    return (
+      <td className={juntar(classes)} title={textoDaCelula(coluna, linha) || undefined}>
+        <Conteudo coluna={coluna} linha={linha} />
+      </td>
+    );
   }
 
   const fechar = ({ devolverFoco }) => {

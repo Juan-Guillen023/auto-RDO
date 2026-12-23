@@ -42,18 +42,24 @@
   white-space: nowrap;
 }
 
-/* A seleção e o Index ficam parados ao rolar para o lado */
+/* A seleção e a primeira coluna ficam paradas ao rolar para o lado */
 .tabela tr > :nth-child(1),
-.tabela tr > :nth-child(2) {
+.comSelecao tr > :nth-child(2) {
   position: sticky;
   z-index: 1;
 }
 
 .tabela tr > :nth-child(1) { left: 0; }
-.tabela tr > :nth-child(2) { left: 40px; border-right-color: #cbd5e1; }
+.comSelecao tr > :nth-child(2) { left: 40px; }
 
+.tabela:not(.comSelecao) tr > :nth-child(1),
+.comSelecao tr > :nth-child(2) {
+  border-right-color: #cbd5e1;
+}
+
+/* Mais específica que a regra geral do th, que tem z-index menor */
 .tabela thead tr > :nth-child(1),
-.tabela thead tr > :nth-child(2) {
+.comSelecao thead tr > :nth-child(2) {
   z-index: 3;
 }
 

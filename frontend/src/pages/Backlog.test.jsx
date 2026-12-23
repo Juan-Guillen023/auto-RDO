@@ -173,10 +173,13 @@ test('adiciona uma linha, exigindo SO e cliente', async () => {
   expect(tela.textContent).toContain('Linha da SO 400 adicionada.');
 });
 
-const colunasNaTela = () => [...tela.querySelectorAll('th')].slice(1).map((th) => th.querySelector('span').textContent.trim());
+const textosDoCabecalho = () => (
+  [...tela.querySelectorAll('th')].map((th) => th.querySelector('span')?.textContent.trim()).filter(Boolean)
+);
+const primeiraColuna = () => [...tela.querySelectorAll('tbody tr')].map((tr) => tr.cells[0].textContent);
 
 test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
-  expect(colunasNaTela()).not.toContain('FY');
+  expect(textosDoCabecalho()).not.toContain('FY');
   await clicar(rotulado('Filtrar Status'));
   await digitar(rotulado('Buscar em Status'), 'executado');
   await clicar(botao('Aplicar'));
@@ -185,14 +188,14 @@ test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
   expect(rotulado('Excluir a coluna SO')).toBeNull();
   await clicar(rotulado('Excluir a coluna Status'));
   expect(colunasRepository.ocultar).toHaveBeenCalledWith('status');
-  expect(colunasNaTela()).not.toContain('Status');
+  expect(textosDoCabecalho()).not.toContain('Status');
   expect(indices()).toHaveLength(3);
 
   await clicar(rotulado('Trazer de volta Status'));
   await clicar(rotulado('Trazer de volta FY'));
   await clicar(botao('Concluir edição'));
   expect(colunasRepository.restaurar.mock.calls).toEqual([['status'], ['fy']]);
-  expect(colunasNaTela()).toEqual(expect.arrayContaining(['Status', 'FY']));
+  expect(textosDoCabecalho()).toEqual(expect.arrayContaining(['Status', 'FY']));
   expect(indices()).toHaveLength(3);
 });
 
@@ -209,6 +212,39 @@ test('se o banco recusar, a coluna volta e a tela avisa', async () => {
   colunasRepository.ocultar.mockRejectedValue(new Error('RLS'));
   await clicar(botao('Editar colunas'));
   await clicar(rotulado('Excluir a coluna Q'));
-  expect(colunasNaTela()).toContain('Q');
+  expect(textosDoCabecalho()).toContain('Q');
   expect(tela.querySelector('[role="alert"]').textContent).toContain('Não foi possível alterar as colunas');
+});
+
+test('visão parcial: um card por área abre as linhas dela, só com as colunas pedidas', async () => {
+  await editar(0, 'Área', 'NÍVEL');
+  await clicar(botao('Parcial'));
+  expect(tela.querySelector('table')).toBeNull();
+
+  const cartao = (nome) => [...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith(nome));
+  expect(cartao('Sem área').textContent).toContain('2 Linhas');
+  await clicar(cartao('NÍVEL'));
+  expect(textosDoCabecalho()).toEqual([
+    'SO', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
+    'Mob/Desmob', 'Status', 'Link dos docs',
+  ]);
+  expect(primeiraColuna()).toEqual(['100']);
+
+  await clicar(botao('← Áreas'));
+  await clicar(cartao('Sem área'));
+  expect(primeiraColuna()).toEqual(['200', '300']);
+
+  await clicar(botao('Completo'));
+  expect(indices()).toHaveLength(3);
+});
+
+test('a visão parcial não deixa alterar nada', async () => {
+  await clicar(botao('Parcial'));
+  await clicar([...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith('Sem área')));
+
+  await clicar(tela.querySelector('tbody td'));
+  expect(tela.querySelector('tbody input, tbody textarea, tbody select')).toBeNull();
+  expect(tela.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(botao('+ Nova linha')).toBeUndefined();
+  expect(botao('Editar colunas')).toBeUndefined();
 });
