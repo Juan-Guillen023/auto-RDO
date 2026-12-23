@@ -127,7 +127,7 @@ test('filtra por uma coluna e limpa', async () => {
 
 test('ordena pela coluna', async () => {
   await clicar(rotulado('Filtrar Valor (US$)'));
-  await clicar(botao('↑ Crescente'));
+  await clicar(botao('Crescente'));
   expect(indices()).toEqual(['300/1.1', '200/1.1', '100/1.1']);
 });
 
@@ -202,7 +202,7 @@ test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
 
 test('excluir a coluna que ordena a lista volta à ordem original', async () => {
   await clicar(rotulado('Filtrar Valor (US$)'));
-  await clicar(botao('↑ Crescente'));
+  await clicar(botao('Crescente'));
   await clicar(botao('Editar colunas'));
   await clicar(rotulado('Excluir a coluna Valor (US$)'));
   expect(indices()).toEqual(['100/1.1', '200/1.1', '300/1.1']);

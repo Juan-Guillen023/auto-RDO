@@ -5,10 +5,10 @@
  */
 
 export const STATUS_ATIVIDADE = [
-  { valor: 'concluido', label: '🟢 Concluído' },
-  { valor: 'em_progresso', label: '🟡 Em progresso' },
-  { valor: 'pendente', label: '⚪ Pendente / Não iniciado' },
-  { valor: 'bloqueio', label: '🔴 Bloqueio / Ação necessária' },
+  { valor: 'concluido', label: 'Concluído' },
+  { valor: 'em_progresso', label: 'Em progresso' },
+  { valor: 'pendente', label: 'Pendente / Não iniciado' },
+  { valor: 'bloqueio', label: 'Bloqueio / Ação necessária' },
 ];
 
 /**

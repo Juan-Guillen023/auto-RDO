@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import ComIcone from '../components/ComIcone';
 import { SugestoesBacklog } from '../components/CampoBacklog';
 import VisaoCompletaBacklog from '../components/VisaoCompletaBacklog';
 import VisaoParcialBacklog from '../components/VisaoParcialBacklog';
@@ -59,7 +61,7 @@ function Backlog({ repositorio, colunasRepository, onVoltar }) {
               </button>
             ))}
           </div>
-          <button type="button" className={botoes.btnSecundario} onClick={onVoltar}>← Voltar</button>
+          <button type="button" className={botoes.btnSecundario} onClick={onVoltar}><ComIcone icone={ArrowLeft}>Voltar</ComIcone></button>
         </div>
       </header>
 

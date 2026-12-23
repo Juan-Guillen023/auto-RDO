@@ -1,0 +1,5 @@
+/* Em linha, e não flex: assim o texto ainda pode quebrar ou terminar em "..." */
+.icone {
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+}

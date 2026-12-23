@@ -42,6 +42,18 @@ describe('servidor local (modo offline)', () => {
     assert.match(await resposta.text(), /<title>RDO<\/title>/);
   });
 
+  test('abre o endereço de uma tela, mas não inventa página para API ou arquivo ausente', async () => {
+    const html = { headers: { Accept: 'text/html' } };
+    const tela = await fetch(`${baseUrl}/relatorios/abc`, html);
+    assert.equal(tela.status, 200);
+    assert.match(await tela.text(), /<title>RDO<\/title>/);
+
+    for (const caminho of ['/api/nao-existe', '/assets/antigo.js']) {
+      const resposta = await fetch(`${baseUrl}${caminho}`, html);
+      assert.doesNotMatch(await resposta.text(), /<title>RDO<\/title>/, caminho);
+    }
+  });
+
   test('gera o PDF sem login do Supabase', async () => {
     const resposta = await fetch(`${baseUrl}/api/gerar-rdo`, {
       method: 'POST',

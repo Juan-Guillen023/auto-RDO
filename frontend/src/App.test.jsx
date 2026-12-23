@@ -26,7 +26,9 @@ vi.mock('./services/safetyAppService', () => ({
 }));
 vi.mock('./services/rdoService', () => ({ baixarBlob: vi.fn() }));
 
-import App from './App';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { rotas } from './rotas/rotas';
 import { UsuarioContext } from './contexts/UsuarioContext';
 import { carregarPerfil } from './services/perfilService';
 import { listarSolicitacoes, decidirSolicitacao } from './services/solicitacoesService';
@@ -49,14 +51,18 @@ const ANEXO = {
 
 let raiz;
 let tela;
+let roteador;
 
-const renderizar = () => act(async () => {
-  raiz.render(<UsuarioContext value={{ id: 'eu', email: 'eu@x.com' }}><App /></UsuarioContext>);
+const renderizar = (endereco = '/') => act(async () => {
+  roteador = createMemoryRouter(rotas, { initialEntries: [endereco] });
+  raiz.render(<UsuarioContext value={{ id: 'eu', email: 'eu@x.com' }}><RouterProvider router={roteador} /></UsuarioContext>);
 });
+// Botão só com ícone não tem texto: vale o aria-label
+const nomeDe = (acao) => acao.textContent || acao.getAttribute('aria-label');
 // Ações da tela; a chave "Só assinados" é filtro, não ação
-const botoes = () => [...tela.querySelectorAll('button:not([role="switch"])')].map((b) => b.textContent);
+const botoes = () => [...tela.querySelectorAll('a, button:not([role="switch"])')].map(nomeDe);
 const clicar = (texto) => act(async () => {
-  [...tela.querySelectorAll('button')].find((b) => b.textContent === texto).click();
+  [...tela.querySelectorAll('a, button')].find((b) => nomeDe(b) === texto).click();
 });
 
 beforeEach(() => {
@@ -82,14 +88,14 @@ describe('visualizador', () => {
 
     expect(tela.textContent).toContain('ACME');
     expect(tela.textContent).not.toContain('Beta');
-    expect(botoes()).toEqual(['⬇ PDF']);
+    expect(botoes()).toEqual(['PDF']);
   });
 
   test('baixa o PDF arquivado com o nome padrão', async () => {
     const pdf = new Blob(['%PDF']);
     pdfRepository.baixar.mockResolvedValue(pdf);
     await renderizar();
-    await clicar('⬇ PDF');
+    await clicar('PDF');
 
     expect(pdfRepository.baixar).toHaveBeenCalledWith('r1');
     expect(baixarBlob).toHaveBeenCalledWith(pdf, 'RDO_ACME_01-09-2026_a_03-09-2026.pdf');
@@ -98,7 +104,7 @@ describe('visualizador', () => {
   test('PDF indisponível mostra o erro e libera o botão', async () => {
     pdfRepository.baixar.mockRejectedValue(new Error('Object not found'));
     await renderizar();
-    await clicar('⬇ PDF');
+    await clicar('PDF');
 
     expect(tela.querySelector('[role="alert"]').textContent).toContain('Não foi possível baixar o PDF');
     expect(tela.querySelector('button').disabled).toBe(false);
@@ -109,7 +115,7 @@ describe('visualizador', () => {
     await renderizar();
     await clicar('Tentar novamente');
 
-    expect(botoes()).toEqual(['⬇ PDF']);
+    expect(botoes()).toEqual(['PDF']);
   });
 
   test('baixa o RDO assinado, sem poder enviar nem remover', async () => {
@@ -118,10 +124,10 @@ describe('visualizador', () => {
     rdoAssinadoRepository.baixar.mockResolvedValue(blob);
     await renderizar();
 
-    expect(botoes()).toEqual(['⬇ PDF', '📄 RDO assinado.pdf']);
+    expect(botoes()).toEqual(['PDF', 'RDO assinado.pdf']);
     expect(tela.querySelector('input[type="file"]')).toBeNull();
 
-    await clicar('📄 RDO assinado.pdf');
+    await clicar('RDO assinado.pdf');
     expect(rdoAssinadoRepository.baixar).toHaveBeenCalledWith(ANEXO);
     expect(baixarBlob).toHaveBeenCalledWith(blob, 'RDO assinado.pdf');
   });
@@ -174,18 +180,18 @@ describe('RDO assinado na lista do técnico', () => {
 
   test('botão aparece só nos finalizados, ao lado da lixeira', async () => {
     await renderizar();
-    expect(botoes()).not.toContain('📎 Adicionar RDO assinado');
+    expect(botoes()).not.toContain('Adicionar RDO assinado');
 
     await abrirFinalizados();
     const acoes = botoes();
-    expect(acoes.indexOf('📎 Adicionar RDO assinado')).toBe(acoes.indexOf('🗑') - 1);
+    expect(acoes.indexOf('Adicionar RDO assinado')).toBe(acoes.indexOf('Excluir relatório ACME') - 1);
   });
 
   test('envia o arquivo escolhido e mostra o anexo', async () => {
     rdoAssinadoRepository.enviar.mockResolvedValue(ANEXO);
     await renderizar();
     await abrirFinalizados();
-    await clicar('📎 Adicionar RDO assinado');
+    await clicar('Adicionar RDO assinado');
 
     const input = tela.querySelector('input[type="file"]');
     const arquivo = new File(['x'], 'RDO assinado.pdf', { type: 'application/pdf' });
@@ -193,7 +199,7 @@ describe('RDO assinado na lista do técnico', () => {
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
 
     expect(rdoAssinadoRepository.enviar).toHaveBeenCalledWith('r1', arquivo);
-    expect(botoes()).toContain('📄 RDO assinado.pdf');
+    expect(botoes()).toContain('RDO assinado.pdf');
   });
 
   test('remove o anexo depois de confirmar', async () => {
@@ -202,10 +208,10 @@ describe('RDO assinado na lista do técnico', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     await renderizar();
     await abrirFinalizados();
-    await clicar('×');
+    await clicar('Remover RDO assinado.pdf');
 
     expect(rdoAssinadoRepository.excluir).toHaveBeenCalledWith(ANEXO);
-    expect(botoes()).not.toContain('📄 RDO assinado.pdf');
+    expect(botoes()).not.toContain('RDO assinado.pdf');
   });
 });
 
@@ -251,26 +257,26 @@ describe('aprovação de contas', () => {
   test('técnico comum não vê a tela de solicitações', async () => {
     carregarPerfil.mockResolvedValue(TECNICO);
     await renderizar();
-    expect(botoes()).not.toContain('👥 Solicitações de acesso');
+    expect(botoes()).not.toContain('Solicitações de acesso');
   });
 
   test('só o admin vê a aba safetyApp', async () => {
     carregarPerfil.mockResolvedValue(TECNICO);
     await renderizar();
-    expect(botoes()).not.toContain('🦺 safetyApp');
+    expect(botoes()).not.toContain('safetyApp');
   });
 
   test('só o admin vê e abre a aba Backlog', async () => {
     carregarPerfil.mockResolvedValue(TECNICO);
     await renderizar();
-    expect(botoes()).not.toContain('📋 Backlog');
+    expect(botoes()).not.toContain('Backlog');
 
     await act(async () => raiz.unmount());
     raiz = createRoot(tela);
     carregarPerfil.mockResolvedValue(ADMIN);
     listarSolicitacoes.mockResolvedValue([]);
     await renderizar();
-    await clicar('📋 Backlog');
+    await clicar('Backlog');
     expect(tela.querySelector('h1').textContent).toBe('Backlog');
   });
 
@@ -278,10 +284,10 @@ describe('aprovação de contas', () => {
     carregarPerfil.mockResolvedValue(ADMIN);
     listarSolicitacoes.mockResolvedValue([]);
     await renderizar();
-    await clicar('🦺 safetyApp');
+    await clicar('safetyApp');
     expect(tela.querySelector('h1').textContent).toBe('safetyApp');
 
-    await clicar('← Voltar');
+    await clicar('Voltar');
     expect(botoes()).toContain('+ Novo relatório');
   });
 
@@ -293,7 +299,7 @@ describe('aprovação de contas', () => {
       listarSolicitacoes.mockResolvedValue([{ ...PENDENTE, status: 'aprovada', perfil: 'visualizador', decididoEm: new Date() }]);
     });
     await renderizar();
-    await clicar('👥 Solicitações de acesso1');
+    await clicar('Solicitações de acesso1');
 
     expect(tela.textContent).toContain('1 pessoa aguardando aprovação');
     await clicar('Aprovar como visualizador');
@@ -303,8 +309,8 @@ describe('aprovação de contas', () => {
     expect(botoes()).toContain('Mudar decisão');
 
     // De volta à lista, o selo some porque não há mais pendentes
-    await clicar('← Voltar');
-    expect(botoes()).toContain('👥 Solicitações de acesso');
+    await clicar('Voltar');
+    expect(botoes()).toContain('Solicitações de acesso');
   });
 
   test('selo mostra quantas solicitações esperam decisão', async () => {
@@ -312,8 +318,8 @@ describe('aprovação de contas', () => {
     listarSolicitacoes.mockResolvedValue([PENDENTE, { ...PENDENTE, userId: 'u-2', email: 'outro@x.com' }]);
     await renderizar();
 
-    const botao = [...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith('👥'));
-    expect(botao.textContent).toBe('👥 Solicitações de acesso2');
+    const botao = [...tela.querySelectorAll('a')].find((b) => b.textContent.startsWith('Solicitações'));
+    expect(botao.textContent).toBe('Solicitações de acesso2');
     expect(botao.getAttribute('aria-label')).toBe('Solicitações de acesso: 2 solicitações pendentes');
   });
 
@@ -321,7 +327,7 @@ describe('aprovação de contas', () => {
     carregarPerfil.mockResolvedValue(ADMIN);
     listarSolicitacoes.mockRejectedValue(new Error('rede'));
     await renderizar();
-    expect(botoes()).toContain('👥 Solicitações de acesso');
+    expect(botoes()).toContain('Solicitações de acesso');
     expect(botoes()).toContain('+ Novo relatório');
   });
 
@@ -330,7 +336,7 @@ describe('aprovação de contas', () => {
     listarSolicitacoes.mockResolvedValue([PENDENTE]);
     vi.spyOn(window, 'confirm').mockReturnValue(false);
     await renderizar();
-    await clicar('👥 Solicitações de acesso1');
+    await clicar('Solicitações de acesso1');
     await clicar('Recusar');
 
     expect(window.confirm).toHaveBeenCalled();

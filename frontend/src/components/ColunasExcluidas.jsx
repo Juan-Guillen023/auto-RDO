@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import styles from './ColunasExcluidas.module.css';
 
 /**
@@ -11,7 +12,7 @@ function ColunasExcluidas({ colunas, onRestaurar }) {
   return (
     <section className={styles.faixa} aria-label="Colunas excluídas">
       <p className={styles.texto}>
-        Clique no <strong>×</strong> de uma coluna para excluí-la da aba, para todos os administradores.
+        Clique no <X className={styles.icone} size={14} aria-label="X" /> de uma coluna para excluí-la da aba, para todos os administradores.
         {colunas.length > 0 && ' Para trazer de volta, com os dados que tinha, clique nela aqui:'}
       </p>
       {colunas.length > 0 && (
