@@ -20,3 +20,7 @@ test-results/
 
 # Pacote da versão offline (scripts/empacotar-offline.ps1)
 offline-dist/
+
+# Python (agente do safetyApp)
+__pycache__/
+safetyapp/safetyapp.json

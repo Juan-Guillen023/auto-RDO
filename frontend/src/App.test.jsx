@@ -15,6 +15,12 @@ vi.mock('./services/solicitacoesService', () => ({
   listarSolicitacoes: vi.fn(),
   decidirSolicitacao: vi.fn(),
 }));
+vi.mock('./services/safetyAppService', () => ({
+  safetyAppService: {
+    situacao: vi.fn().mockReturnValue(new Promise(() => {})),
+    listarJobs: vi.fn().mockReturnValue(new Promise(() => {})),
+  },
+}));
 vi.mock('./services/rdoService', () => ({ baixarBlob: vi.fn() }));
 
 import App from './App';
@@ -243,6 +249,23 @@ describe('aprovação de contas', () => {
     carregarPerfil.mockResolvedValue(TECNICO);
     await renderizar();
     expect(botoes()).not.toContain('👥 Solicitações de acesso');
+  });
+
+  test('só o admin vê a aba safetyApp', async () => {
+    carregarPerfil.mockResolvedValue(TECNICO);
+    await renderizar();
+    expect(botoes()).not.toContain('🦺 safetyApp');
+  });
+
+  test('admin abre a aba safetyApp e volta', async () => {
+    carregarPerfil.mockResolvedValue(ADMIN);
+    listarSolicitacoes.mockResolvedValue([]);
+    await renderizar();
+    await clicar('🦺 safetyApp');
+    expect(tela.querySelector('h1').textContent).toBe('safetyApp');
+
+    await clicar('← Voltar');
+    expect(botoes()).toContain('+ Novo relatório');
   });
 
   test('admin aprova uma solicitação pendente como visualizador', async () => {

@@ -16,7 +16,7 @@ export class ErroApi extends Error {
 }
 
 // getSession() renova sozinho um token expirado, então o token enviado é sempre válido
-async function tokenDaSessao() {
+export async function tokenDaSessao() {
   // Offline o servidor local aceita qualquer token: só esta máquina chega nele
   if (MODO_OFFLINE) return 'local';
   const { data: { session } } = await supabase.auth.getSession();
