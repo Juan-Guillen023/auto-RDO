@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Check, ClipboardCopy, Mail, X } from 'lucide-react';
+import ComIcone from './ComIcone';
 import styles from './EmailModal.module.css';
 
 /**
@@ -23,9 +25,9 @@ function EmailModal({ email, onFechar }) {
     <div className={styles.overlay} onClick={onFechar}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h3 className={styles.titulo}>📧 Email Diário Gerado</h3>
+          <h3 className={styles.titulo}><ComIcone icone={Mail}>Email Diário Gerado</ComIcone></h3>
           <button type="button" className={styles.btnFechar} onClick={onFechar} aria-label="Fechar">
-            ✕
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -58,7 +60,9 @@ function EmailModal({ email, onFechar }) {
 
         <div className={styles.acoes}>
           <button type="button" className={styles.btnCopiar} onClick={handleCopiar}>
-            {copiado ? '✓ Copiado!' : '📋 Copiar assunto + corpo'}
+            {copiado
+              ? <ComIcone icone={Check}>Copiado!</ComIcone>
+              : <ComIcone icone={ClipboardCopy}>Copiar assunto + corpo</ComIcone>}
           </button>
         </div>
       </div>

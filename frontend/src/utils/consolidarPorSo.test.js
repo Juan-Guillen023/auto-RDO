@@ -5,7 +5,7 @@ import { consolidarPorSo } from './consolidarPorSo';
 const consolidar = (linhas) => consolidarPorSo(linhas, COLUNAS_DA_VISAO_PARCIAL);
 
 test('uma linha por SO: soma só o valor', () => {
-  const visita = { cliente: 'ACME', diarias: 5, qtd_tecnicos: 2, mob: 1 };
+  const visita = { cliente: 'ACME', diarias: 5, qtd_tecnicos: 2 };
   const linhas = consolidar([
     { id: 1, so: '100', valor_usd: 1000, ...visita },
     { id: 2, so: '200', valor_usd: 50, ...visita },

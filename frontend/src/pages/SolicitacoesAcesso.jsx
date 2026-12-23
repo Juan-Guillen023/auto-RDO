@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import ComIcone from '../components/ComIcone';
 import base from './ListaRelatorios.module.css';
 import styles from './SolicitacoesAcesso.module.css';
 
@@ -90,7 +92,7 @@ function SolicitacoesAcesso({ servico, onVoltar }) {
             {pendentes === 1 ? '1 pessoa aguardando aprovação' : `${pendentes} pessoas aguardando aprovação`}
           </p>
         </div>
-        <button type="button" className={styles.btnSecundario} onClick={onVoltar}>← Voltar</button>
+        <button type="button" className={styles.btnSecundario} onClick={onVoltar}><ComIcone icone={ArrowLeft}>Voltar</ComIcone></button>
       </header>
 
       {erro && <p className={base.erro} role="alert">{erro}</p>}

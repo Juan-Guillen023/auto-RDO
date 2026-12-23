@@ -92,6 +92,25 @@
   background: #dc2626;
 }
 
+/* O status tem cor e ícone fora da lista: <option> só aceita texto */
+.campoStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campoStatus select {
+  flex: 1;
+  min-width: 0;
+}
+
+.campoStatus svg { flex-shrink: 0; }
+
+.concluido { color: #16a34a; }
+.emProgresso { color: #d97706; }
+.pendente { color: #94a3b8; }
+.bloqueio { color: #dc2626; }
+
 /* Galeria */
 .galeriaArea {
   padding: 10px 12px 12px 56px;
@@ -150,8 +169,7 @@
   color: #ffffff;
   border: none;
   border-radius: 50%;
-  font-size: 9px;
-  font-weight: 700;
+  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;

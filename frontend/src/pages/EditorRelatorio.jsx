@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import ComIcone from '../components/ComIcone';
 import FormularioRelatorio from './FormularioRelatorio';
 import styles from './EditorRelatorio.module.css';
 
@@ -14,10 +16,11 @@ import styles from './EditorRelatorio.module.css';
  *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   id: string,
  *   novo: boolean,
+ *   onSalvo: () => void,
  *   onVoltar: () => void,
  * }} props
  */
-function EditorRelatorio({ repositorio, pdfRepository, id, novo, onVoltar }) {
+function EditorRelatorio({ repositorio, pdfRepository, id, novo, onSalvo, onVoltar }) {
   const [carga, setCarga] = useState(() =>
     novo
       ? { estado: 'pronto', relatorio: { id, status: 'em_andamento' } }
@@ -46,15 +49,23 @@ function EditorRelatorio({ repositorio, pdfRepository, id, novo, onVoltar }) {
   if (carga.estado === 'erro') {
     return (
       <div className={styles.estado} role="alert">
-        <p>Não foi possível abrir este relatório. Verifique sua conexão.</p>
+        <p>Não foi possível abrir este relatório. Verifique sua conexão e se sua conta tem acesso a ele.</p>
         <button type="button" className={styles.btnVoltar} onClick={onVoltar}>
-          ← Voltar para Meus relatórios
+          <ComIcone icone={ArrowLeft}>Voltar para Meus relatórios</ComIcone>
         </button>
       </div>
     );
   }
 
-  return <FormularioRelatorio relatorio={carga.relatorio} repositorio={repositorio} pdfRepository={pdfRepository} onVoltar={onVoltar} />;
+  return (
+    <FormularioRelatorio
+      relatorio={carga.relatorio}
+      repositorio={repositorio}
+      pdfRepository={pdfRepository}
+      onSalvo={onSalvo}
+      onVoltar={onVoltar}
+    />
+  );
 }
 
 export default EditorRelatorio;

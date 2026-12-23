@@ -3,6 +3,8 @@ import {
   conferirItens, resumir, itensParaCsv, linhasDoCsv, novaLinha, novoComissionamento,
   AVALIACOES_CRONOGRAMA, STATUS_OPCOES,
 } from '../utils/comissionamento';
+import { ChartColumn, Trash2 } from 'lucide-react';
+import ComIcone from './ComIcone';
 import styles from './PainelComissionamento.module.css';
 
 const fmt = (n) => `${n.toFixed(1)}%`;
@@ -64,7 +66,7 @@ function PainelComissionamento({ dados, onChange, projeto, periodoRdo }) {
     return (
       <section className={styles.vazio}>
         <div>
-          <h3 className={styles.secaoTitulo}>📊 Dashboard de comissionamento</h3>
+          <h3 className={styles.secaoTitulo}><ComIcone icone={ChartColumn}>Dashboard de comissionamento</ComIcone></h3>
           <p className={styles.ajuda}>Acompanhe o progresso dos instrumentos deste RDO, por sistema, num painel pronto para o e-mail diário.</p>
         </div>
         <button type="button" className={styles.btn} onClick={() => onChange(novoComissionamento())}>
@@ -152,7 +154,7 @@ function Painel({ dados, onChange, projeto, periodoRdo }) {
 
   return (
     <section className={styles.secao} onKeyDown={segurarEnter}>
-      <h3 className={styles.secaoTitulo}>📊 Dashboard de comissionamento</h3>
+      <h3 className={styles.secaoTitulo}><ComIcone icone={ChartColumn}>Dashboard de comissionamento</ComIcone></h3>
 
       <div ref={painelRef} className={styles.painelImpressao}>
         <header className={styles.cabecalho}>
@@ -285,7 +287,7 @@ function Painel({ dados, onChange, projeto, periodoRdo }) {
                   </td>
                   <td>
                     <button type="button" className={styles.btnRemover} onClick={() => removerLinha(x.id)} aria-label={`Remover linha ${i + 1}`} title="Remover linha">
-                      🗑
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </td>
                 </tr>

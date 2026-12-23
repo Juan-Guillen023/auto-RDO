@@ -34,3 +34,8 @@
 .coluna:hover {
   background: #dbeafe;
 }
+
+.icone {
+  color: #dc2626;
+  vertical-align: -0.15em;
+}

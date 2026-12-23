@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Download, HardHat, Mail, Paperclip, Trash2, Users } from 'lucide-react';
+import { Link } from 'react-router';
+import ComIcone from '../components/ComIcone';
 import DraftBanner from '../components/DraftBanner';
 import { loadDraft, clearDraft } from '../services/draftService';
 import { useUsuario } from '../contexts/UsuarioContext';
@@ -9,6 +12,7 @@ import { EXTENSOES_ACEITAS, ArquivoAssinadoInvalidoError } from '../repositories
 import { formatarIdentificacao, formatarPeriodo } from '../utils/formatacaoRelatorio';
 import { nomeDoArquivo } from '../services/geradores';
 import { baixarBlob } from '../services/rdoService';
+import { CAMINHOS } from '../rotas/caminhos';
 import styles from './ListaRelatorios.module.css';
 
 const ROTULO_STATUS = {
@@ -31,11 +35,9 @@ const formatarAtualizacao = (data) =>
  *   repositorio: import('../repositories/RelatorioRepository').RelatorioRepository,
  *   pdfRepository: import('../repositories/SupabasePdfRepository').SupabasePdfRepository | null,
  *   rdoAssinadoRepository?: import('../repositories/SupabaseRdoAssinadoRepository').SupabaseRdoAssinadoRepository | null,
- *   onAbrir: (id: string) => void,
- *   onNovo: () => void,
  * }} props
  */
-function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = null, onAbrir, onNovo }) {
+function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = null }) {
   const usuario = useUsuario();
   const [filtro, setFiltro] = useState('todos'); // 'todos' | 'meus'
   const [filtroEmail, setFiltroEmail] = useState(''); // '' = todos os técnicos
@@ -230,9 +232,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
           <h1 className={styles.titulo}>Meus relatórios</h1>
           <p className={styles.subtitulo}>Continue um relatório em andamento ou comece um novo</p>
         </div>
-        <button type="button" className={styles.btnNovo} onClick={onNovo}>
-          + Novo relatório
-        </button>
+        <Link className={styles.btnNovo} to={CAMINHOS.novoRelatorio}>+ Novo relatório</Link>
       </header>
 
       {rascunhoLocal && (
@@ -356,20 +356,22 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
         <ul className={styles.lista}>
           {daAba.map((relatorio) => (
             <li key={relatorio.id} className={styles.item}>
-              <button type="button" className={styles.itemPrincipal} onClick={() => onAbrir(relatorio.id)}>
+              <Link className={styles.itemPrincipal} to={CAMINHOS.relatorio(relatorio.id)}>
                 <span className={styles.itemTitulo}>{relatorio.cliente || 'Sem cliente'}</span>
-                <span className={styles.itemInfo}>{formatarIdentificacao(relatorio)}</span>
+                <span className={styles.itemInfo}><ComIcone icone={HardHat}>{formatarIdentificacao(relatorio)}</ComIcone></span>
                 {!ehMeu(relatorio) && relatorio.autorEmail && (
-                  <span className={styles.itemDetalhe}>✉️ {relatorio.autorEmail}</span>
+                  <span className={styles.itemDetalhe}><ComIcone icone={Mail}>{relatorio.autorEmail}</ComIcone></span>
                 )}
                 <span className={styles.itemDetalhe}>
-                  📅 {formatarPeriodo(relatorio)} · Atualizado em {formatarAtualizacao(relatorio.atualizadoEm)}
+                  <ComIcone icone={CalendarDays}>
+                    {formatarPeriodo(relatorio)} · Atualizado em {formatarAtualizacao(relatorio.atualizadoEm)}
+                  </ComIcone>
                 </span>
-              </button>
+              </Link>
 
               {!ehMeu(relatorio) && (
                 <span className={styles.seloOutro} title="Relatório de outro usuário (você pode editar e excluir como administrador)">
-                  👥 Equipe
+                  <ComIcone icone={Users}>Equipe</ComIcone>
                 </span>
               )}
 
@@ -385,7 +387,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
                   disabled={baixandoId === relatorio.id}
                   aria-label={`Baixar PDF do relatório ${relatorio.cliente || 'sem cliente'}`}
                 >
-                  {baixandoId === relatorio.id ? '...' : '⬇ PDF'}
+                  {baixandoId === relatorio.id ? '...' : <ComIcone icone={Download}>PDF</ComIcone>}
                 </button>
               )}
 
@@ -398,7 +400,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
                   title="Enviar o PDF do RDO assinado ou o e-mail (.eml/.msg) com o de acordo do cliente"
                   aria-label={`Adicionar RDO assinado ao relatório ${relatorio.cliente || 'sem cliente'}`}
                 >
-                  {enviandoId === relatorio.id ? 'Enviando...' : '📎 Adicionar RDO assinado'}
+                  {enviandoId === relatorio.id ? 'Enviando...' : <ComIcone icone={Paperclip}>Adicionar RDO assinado</ComIcone>}
                 </button>
               )}
 
@@ -409,7 +411,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
                 disabled={excluindoId === relatorio.id}
                 aria-label={`Excluir relatório ${relatorio.cliente || 'sem cliente'}`}
               >
-                {excluindoId === relatorio.id ? '...' : '🗑'}
+                {excluindoId === relatorio.id ? '...' : <Trash2 size={16} aria-hidden="true" />}
               </button>
 
               {relatorio.status === 'finalizado' && (

@@ -31,10 +31,13 @@ beforeEach(async () => {
   };
   tela = document.createElement('div');
   document.body.append(tela);
+  await abrirBacklog();
+  await clicar(botao('Completo')); // a maioria dos testes é da visão que edita
+});
+
+const abrirBacklog = () => act(async () => {
   raiz = createRoot(tela);
-  await act(async () => raiz.render(
-    <Backlog repositorio={repositorio} colunasRepository={colunasRepository} onVoltar={() => {}} />
-  ));
+  raiz.render(<Backlog repositorio={repositorio} colunasRepository={colunasRepository} onVoltar={() => {}} />);
 });
 
 afterEach(async () => {
@@ -67,6 +70,16 @@ const editar = async (linha, coluna, valor) => {
   await digitar(campo, valor);
   await teclar(campo, 'Enter');
 };
+
+test('abre na visão parcial, e a chave leva para a completa', async () => {
+  await act(async () => raiz.unmount());
+  await abrirBacklog();
+  expect(botao('Parcial').getAttribute('aria-pressed')).toBe('true');
+  expect(tela.querySelector('table')).toBeNull();
+
+  await clicar(botao('Completo'));
+  expect(indices()).toHaveLength(3);
+});
 
 test('mostra as linhas e os totais', () => {
   expect(indices()).toEqual(['100/1.1', '200/1.1', '300/1.1']);
@@ -127,7 +140,7 @@ test('filtra por uma coluna e limpa', async () => {
 
 test('ordena pela coluna', async () => {
   await clicar(rotulado('Filtrar Valor (US$)'));
-  await clicar(botao('↑ Crescente'));
+  await clicar(botao('Crescente'));
   expect(indices()).toEqual(['300/1.1', '200/1.1', '100/1.1']);
 });
 
@@ -202,7 +215,7 @@ test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
 
 test('excluir a coluna que ordena a lista volta à ordem original', async () => {
   await clicar(rotulado('Filtrar Valor (US$)'));
-  await clicar(botao('↑ Crescente'));
+  await clicar(botao('Crescente'));
   await clicar(botao('Editar colunas'));
   await clicar(rotulado('Excluir a coluna Valor (US$)'));
   expect(indices()).toEqual(['100/1.1', '200/1.1', '300/1.1']);
@@ -226,7 +239,7 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
   await clicar(cartao('NÍVEL'));
   expect(textosDoCabecalho()).toEqual([
     'SO', 'Área', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
-    'Mob/Desmob', 'Status', 'Link dos docs',
+    'Status', 'Link dos docs',
   ]);
   expect(primeiraColuna()).toEqual(['100']);
 });
