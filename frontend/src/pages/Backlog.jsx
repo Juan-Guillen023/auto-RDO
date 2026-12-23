@@ -11,19 +11,20 @@ import base from './ListaRelatorios.module.css';
 import botoes from './SolicitacoesAcesso.module.css';
 import styles from './Backlog.module.css';
 
-/** Formas de ver o backlog. Visão nova = entrada nova aqui. */
+/** Formas de ver o backlog, na ordem da chave. Visão nova = entrada nova aqui. */
 const VISOES = {
-  completo: {
-    rotulo: 'Completo',
-    instrucao: 'Clique em uma célula para editar. Enter salva e Esc cancela.',
-    Visao: VisaoCompletaBacklog,
-  },
   parcial: {
     rotulo: 'Parcial',
     instrucao: 'Só para consulta. Selecione uma ou mais áreas para ver as SOs. Em amarelo, o que muda entre as linhas da mesma SO.',
     Visao: VisaoParcialBacklog,
   },
+  completo: {
+    rotulo: 'Completo',
+    instrucao: 'Clique em uma célula para editar. Enter salva e Esc cancela.',
+    Visao: VisaoCompletaBacklog,
+  },
 };
+const VISAO_INICIAL = 'parcial';
 
 /**
  * Tela do admin: o backlog de serviços, para editar como planilha ou consultar por área.
@@ -36,7 +37,7 @@ const VISOES = {
 function Backlog({ repositorio, colunasRepository, onVoltar }) {
   const backlog = useBacklog(repositorio);
   const colunas = useColunasBacklog(colunasRepository);
-  const [visao, setVisao] = useState('completo');
+  const [visao, setVisao] = useState(VISAO_INICIAL);
   const estado = colunas.carregando && backlog.estado === 'pronto' ? 'carregando' : backlog.estado;
   const { Visao, instrucao } = VISOES[visao];
 

@@ -31,10 +31,13 @@ beforeEach(async () => {
   };
   tela = document.createElement('div');
   document.body.append(tela);
+  await abrirBacklog();
+  await clicar(botao('Completo')); // a maioria dos testes é da visão que edita
+});
+
+const abrirBacklog = () => act(async () => {
   raiz = createRoot(tela);
-  await act(async () => raiz.render(
-    <Backlog repositorio={repositorio} colunasRepository={colunasRepository} onVoltar={() => {}} />
-  ));
+  raiz.render(<Backlog repositorio={repositorio} colunasRepository={colunasRepository} onVoltar={() => {}} />);
 });
 
 afterEach(async () => {
@@ -67,6 +70,16 @@ const editar = async (linha, coluna, valor) => {
   await digitar(campo, valor);
   await teclar(campo, 'Enter');
 };
+
+test('abre na visão parcial, e a chave leva para a completa', async () => {
+  await act(async () => raiz.unmount());
+  await abrirBacklog();
+  expect(botao('Parcial').getAttribute('aria-pressed')).toBe('true');
+  expect(tela.querySelector('table')).toBeNull();
+
+  await clicar(botao('Completo'));
+  expect(indices()).toHaveLength(3);
+});
 
 test('mostra as linhas e os totais', () => {
   expect(indices()).toEqual(['100/1.1', '200/1.1', '300/1.1']);
