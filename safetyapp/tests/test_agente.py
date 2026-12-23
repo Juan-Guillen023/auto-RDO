@@ -32,8 +32,8 @@ def criar_planilha(arquivo):
     livro = Workbook()
     jobs = livro.active
     jobs.title = "Jobs"
-    jobs.append(["Job", "Tecnico", "Data", "Status", "Mensagem", "Processado em"])
-    jobs.append(["1", "elvis", datetime(2026, 11, 28), "Erro", "não achei", "27/11/2026 12:28"])
+    jobs.append(["Job", "Tecnico", "Data", "Status", "Mensagem", "Processado em", "Conta"])  # Conta: fora do Mapa
+    jobs.append(["1", "elvis", datetime(2026, 11, 28), "Erro", "não achei", "27/11/2026 12:28", "157"])
     jobs.append(["2", "ana", "29/11/2026", "Preenchido", None, None])
     padroes = livro.create_sheet("Padroes")
     padroes.append(["Chave", "Valor"])
@@ -41,6 +41,8 @@ def criar_planilha(arquivo):
     mapa = livro.create_sheet("Mapa")
     mapa.append(["Ordem", "Etapa", "Rotulo", "Tipo", "Origem", "Chave", "Seletor"])
     mapa.append([10, "x", "Data", "data", "job", "Data", None])
+    mapa.append([20, "x", "Tecnico", "texto", "job", "Tecnico", None])
+    mapa.append([30, "x", "Pais", "lista", "fixo", "Brazil", "#emr-country"])
     livro.save(arquivo)
 
 
@@ -191,7 +193,7 @@ class TestePlanilha(unittest.TestCase):
         self.planilha.adicionar_job({"Job": " 3 ", "Tecnico": "=1+1", "Data": "2026-12-23"})
         celulas = load_workbook(self.arquivo)["Jobs"][4]
         self.assertEqual([c.value for c in celulas],
-                         ["3", "=1+1", datetime(2026, 12, 23), "Pendente", None, None])
+                         ["3", "=1+1", datetime(2026, 12, 23), "Pendente", None, None, None])
         self.assertEqual(celulas[1].data_type, "s")  # texto, não fórmula
 
     def test_editar_volta_para_pendente_e_limpa_o_erro(self):
@@ -199,6 +201,7 @@ class TestePlanilha(unittest.TestCase):
         job = self.planilha.ler()["jobs"][0]
         self.assertEqual((job["valores"], job["status"], job["mensagem"]),
                          ({"Job": "10", "Tecnico": "bia", "Data": ""}, "Pendente", ""))
+        self.assertEqual(load_workbook(self.arquivo)["Jobs"]["G2"].value, "157")  # coluna sem uso fica como está
 
     def test_excluir_so_a_linha_que_a_pessoa_viu(self):
         self.planilha.excluir_job(2, "1")

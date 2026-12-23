@@ -50,8 +50,7 @@ export const jobPendente = (job) => ['', 'pendente'].includes(job.status.toLower
  */
 const CAMPOS = {
   Job: { rotulo: 'Número da job', obrigatorio: true },
-  Cliente_Busca: { rotulo: 'Cliente (como buscar no Site Safety)', obrigatorio: true },
-  Conta: { rotulo: 'Account Number' },
+  Cliente_Busca: { rotulo: 'Cliente (nome o mais completo possível)', obrigatorio: true },
   Tecnico: { rotulo: 'Técnico (como buscar no Site Safety)', obrigatorio: true },
   Data: { rotulo: 'Data', obrigatorio: true },
   Rep_Cliente: { rotulo: 'Representante do cliente' },

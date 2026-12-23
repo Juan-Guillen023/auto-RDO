@@ -154,16 +154,21 @@ def _colunas(aba):
 
 
 def _campos(livro, colunas):
-    """Campos do formulário = colunas da aba Jobs que não são de controle.
-    O Mapa diz quais são datas, então uma coluna nova aparece no app sozinha."""
+    """Campos do formulário = Job + as colunas que o Mapa usa. O Mapa também
+    diz quais são datas. Assim, mudar o que o bot preenche muda o formulário."""
     passos = livro["Mapa"].iter_rows(values_only=True)
     cabecalho = [str(c or "").strip() for c in next(passos, ())]
-    datas = set()
+    tipos = {COLUNA_JOB: CampoTexto}
     for passo in passos:
         valor = {nome: str(v or "").strip() for nome, v in zip(cabecalho, passo)}
-        if valor.get("Tipo", "").lower() == "data" and valor.get("Origem", "").lower() == "job":
-            datas.add(valor.get("Chave"))
-    return {nome: CampoData if nome in datas else CampoTexto for nome in colunas if nome not in CONTROLE}
+        if valor.get("Origem", "").lower() != "job":
+            continue
+        chave = valor.get("Chave")
+        if valor.get("Tipo", "").lower() == "data":
+            tipos[chave] = CampoData
+        else:
+            tipos.setdefault(chave, CampoTexto)
+    return {nome: tipos[nome] for nome in colunas if nome in tipos and nome not in CONTROLE}
 
 
 def _linhas_de_padroes(livro):
