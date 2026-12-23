@@ -1,0 +1,6 @@
+{
+  "supabase_url": "https://SEU-PROJETO.supabase.co",
+  "supabase_chave_publica": "sb_publishable_...",
+  "origens": ["https://auto-rdo.vercel.app", "http://localhost:5173"],
+  "porta": 3718
+}

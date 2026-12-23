@@ -58,6 +58,8 @@
 
 .barraAdmin {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
   max-width: 780px;
   margin: 0 auto;

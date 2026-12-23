@@ -3,9 +3,11 @@ import ListaRelatorios from './pages/ListaRelatorios';
 import EditorRelatorio from './pages/EditorRelatorio';
 import ConsultaRelatorios from './pages/ConsultaRelatorios';
 import SolicitacoesAcesso from './pages/SolicitacoesAcesso';
+import SafetyApp from './pages/SafetyApp';
 import { usePerfil } from './hooks/usePerfil';
 import { relatorioRepository, pdfRepository, rdoAssinadoRepository } from './repositories';
 import * as solicitacoesService from './services/solicitacoesService';
+import { safetyAppService } from './services/safetyAppService';
 import styles from './components/AuthGate.module.css';
 
 /**
@@ -64,24 +66,31 @@ function App() {
   return admin ? <AreaDoAdmin>{area}</AreaDoAdmin> : area;
 }
 
-/** Para admins, acrescenta o acesso à tela de solicitações de acesso. */
-function AreaDoAdmin({ children }) {
-  const [vendoSolicitacoes, setVendoSolicitacoes] = useState(false);
-  const pendentes = usePendentes(vendoSolicitacoes);
+/** Telas só do admin: cada chave é uma aba da barra. */
+const TELAS_ADMIN = {
+  solicitacoes: (voltar) => <SolicitacoesAcesso servico={solicitacoesService} onVoltar={voltar} />,
+  safetyApp: (voltar) => <SafetyApp servico={safetyAppService} onVoltar={voltar} />,
+};
 
-  if (vendoSolicitacoes) {
-    return <SolicitacoesAcesso servico={solicitacoesService} onVoltar={() => setVendoSolicitacoes(false)} />;
-  }
+/** Para admins, acrescenta a barra com as abas de administração. */
+function AreaDoAdmin({ children }) {
+  const [aba, setAba] = useState(null); // null = a área normal do usuário
+  const pendentes = usePendentes(aba === 'solicitacoes');
+
+  if (aba) return TELAS_ADMIN[aba](() => setAba(null));
 
   const rotulo = pendentes === 1 ? '1 solicitação pendente' : `${pendentes} solicitações pendentes`;
 
   return (
     <>
-      <nav className={styles.barraAdmin}>
+      <nav className={styles.barraAdmin} aria-label="Administração">
+        <button type="button" className={styles.btnSair} onClick={() => setAba('safetyApp')}>
+          🦺 safetyApp
+        </button>
         <button
           type="button"
           className={`${styles.btnSair} ${pendentes > 0 ? styles.btnComPendentes : ''}`}
-          onClick={() => setVendoSolicitacoes(true)}
+          onClick={() => setAba('solicitacoes')}
           aria-label={pendentes > 0 ? `Solicitações de acesso: ${rotulo}` : undefined}
         >
           👥 Solicitações de acesso
