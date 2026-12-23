@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import BarraBacklog from './BarraBacklog';
 import TabelaBacklog from './TabelaBacklog';
-import TotaisBacklog from './TotaisBacklog';
 import { COLUNAS_DA_VISAO_PARCIAL, COLUNA_AREA } from '../constants/backlog';
 import { useFiltrosBacklog } from '../hooks/useFiltrosBacklog';
 import { TIPOS } from '../utils/tiposDeColuna';
@@ -10,70 +9,89 @@ import base from '../pages/ListaRelatorios.module.css';
 import botoes from '../pages/SolicitacoesAcesso.module.css';
 import styles from './VisaoParcialBacklog.module.css';
 
-const SEM_LINHAS = [];
 const nomeDaArea = (area) => area || 'Sem área';
+const tomDaArea = (area) => styles[COLUNA_AREA.tons[area] ?? 'cinza'];
 
 /**
- * Só consulta: um card por área; clicar abre as linhas dela, com menos colunas.
+ * Só consulta: um card por área. Cada card selecionado abre, abaixo, uma
+ * tabela própria com as linhas da área e menos colunas.
  * @param {{ backlog: ReturnType<typeof import('../hooks/useBacklog').useBacklog> }} props
  */
 function VisaoParcialBacklog({ backlog }) {
-  const [areaAberta, setAreaAberta] = useState(null); // '' = linhas sem área
+  const [abertas, setAbertas] = useState(() => new Set()); // '' = linhas sem área
   const grupos = useMemo(() => agruparPorArea(backlog.linhas), [backlog.linhas]);
 
-  if (areaAberta === null) {
-    return (
-      <div className={styles.cartoes}>
-        {grupos.map(({ area, linhas }) => (
-          <CartaoDaArea key={area} area={area} linhas={linhas} onAbrir={() => setAreaAberta(area)} />
-        ))}
-      </div>
-    );
-  }
+  const alternar = (area) => setAbertas((atuais) => {
+    const novas = new Set(atuais);
+    if (!novas.delete(area)) novas.add(area);
+    return novas;
+  });
 
   return (
-    <LinhasDaArea
-      area={areaAberta}
-      linhas={grupos.find(({ area }) => area === areaAberta)?.linhas ?? SEM_LINHAS}
-      onVoltar={() => setAreaAberta(null)}
-    />
+    <>
+      <div className={styles.cartoes} role="group" aria-label="Áreas">
+        {grupos.map(({ area, linhas }) => (
+          <CartaoDaArea
+            key={area}
+            area={area}
+            linhas={linhas}
+            aberta={abertas.has(area)}
+            onAlternar={() => alternar(area)}
+          />
+        ))}
+      </div>
+      {grupos.filter(({ area }) => abertas.has(area)).map(({ area, linhas }) => (
+        <LinhasDaArea key={area} area={area} linhas={linhas} onFechar={() => alternar(area)} />
+      ))}
+    </>
   );
 }
 
-function LinhasDaArea({ area, linhas, onVoltar }) {
-  const filtro = useFiltrosBacklog(linhas, COLUNAS_DA_VISAO_PARCIAL);
+/** Totais de um conjunto de linhas, no card e no título da tabela. */
+function Resumo({ linhas }) {
+  const totais = [
+    ['Linhas', linhas.length],
+    ['SOs', contarSos(linhas)],
+    ['Diárias', somar(linhas, (linha) => linha.diarias)],
+  ];
   return (
     <>
-      <div className={styles.topoDaArea}>
-        <button type="button" className={botoes.btnSecundario} onClick={onVoltar}>← Áreas</button>
-        <h2 className={styles.titulo}>{nomeDaArea(area)}</h2>
+      <span className={styles.valor}>US$ {TIPOS.moeda.formatar(somar(linhas, (linha) => linha.valor_usd))}</span>
+      <span className={styles.detalhes}>
+        {totais.map(([rotulo, valor]) => (
+          <span key={rotulo}><strong>{TIPOS.numero.formatar(valor)}</strong> {rotulo}</span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+function CartaoDaArea({ area, linhas, aberta, onAlternar }) {
+  return (
+    <button type="button" className={`${styles.cartao} ${tomDaArea(area)}`} aria-pressed={aberta} onClick={onAlternar}>
+      <span className={styles.nome}>{nomeDaArea(area)}</span>
+      <Resumo linhas={linhas} />
+    </button>
+  );
+}
+
+function LinhasDaArea({ area, linhas, onFechar }) {
+  const filtro = useFiltrosBacklog(linhas, COLUNAS_DA_VISAO_PARCIAL);
+  const nome = nomeDaArea(area);
+  return (
+    <section className={`${styles.secao} ${tomDaArea(area)}`} aria-label={nome}>
+      <div className={styles.topo}>
+        <h2 className={styles.titulo}>{nome}</h2>
+        {/* Acompanha os filtros da tabela; o card mostra sempre a área inteira */}
+        <Resumo linhas={filtro.visiveis} />
+        <button type="button" className={`${botoes.btnSecundario} ${styles.fechar}`} onClick={onFechar}>Fechar</button>
       </div>
-      <TotaisBacklog linhas={filtro.visiveis} />
       <BarraBacklog filtro={filtro} />
       <TabelaBacklog colunas={COLUNAS_DA_VISAO_PARCIAL} filtro={filtro} />
       {filtro.visiveis.length === 0 && (
         <p className={base.vazio}>{filtro.filtrando ? 'Nenhuma linha com esses filtros.' : 'Nenhuma linha nesta área.'}</p>
       )}
-    </>
-  );
-}
-
-function CartaoDaArea({ area, linhas, onAbrir }) {
-  const detalhes = [
-    ['Linhas', TIPOS.numero.formatar(linhas.length)],
-    ['SOs', TIPOS.numero.formatar(contarSos(linhas))],
-    ['Diárias', TIPOS.numero.formatar(somar(linhas, (linha) => linha.diarias))],
-  ];
-  return (
-    <button type="button" className={`${styles.cartao} ${styles[COLUNA_AREA.tons[area] ?? 'cinza']}`} onClick={onAbrir}>
-      <span className={styles.nome}>{nomeDaArea(area)}</span>
-      <span className={styles.valor}>US$ {TIPOS.moeda.formatar(somar(linhas, (linha) => linha.valor_usd))}</span>
-      <span className={styles.detalhes}>
-        {detalhes.map(([rotulo, valor]) => (
-          <span key={rotulo}><strong>{valor}</strong> {rotulo}</span>
-        ))}
-      </span>
-    </button>
+    </section>
   );
 }
 

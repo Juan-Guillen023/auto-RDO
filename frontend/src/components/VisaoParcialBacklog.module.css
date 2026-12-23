@@ -1,15 +1,14 @@
 .cartoes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
 }
 
 .cartao {
-  --tom: #94a3b8;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 18px 20px;
+  padding: 14px 12px;
   border: 1px solid #e2e8f0;
   border-top: 4px solid var(--tom);
   border-radius: 12px;
@@ -27,6 +26,11 @@
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
 }
 
+.cartao[aria-pressed='true'] {
+  border-color: var(--tom);
+  background: color-mix(in srgb, var(--tom) 9%, #ffffff);
+}
+
 /* Mesmos tons das etiquetas da coluna Área */
 .azul { --tom: #3b82f6; }
 .ciano { --tom: #06b6d4; }
@@ -42,7 +46,7 @@
 }
 
 .valor {
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
@@ -61,11 +65,18 @@
   color: #334155;
 }
 
-.topoDaArea {
+.secao {
+  margin-top: 28px;
+}
+
+.topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+  padding-left: 12px;
+  border-left: 4px solid var(--tom);
 }
 
 .titulo {
@@ -73,4 +84,16 @@
   font-size: 18px;
   font-weight: 700;
   color: #0f172a;
+}
+
+.topo .valor {
+  font-size: 16px;
+}
+
+.topo .detalhes {
+  margin-top: 0;
+}
+
+.fechar {
+  margin-left: auto;
 }

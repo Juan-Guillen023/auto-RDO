@@ -176,6 +176,7 @@ test('adiciona uma linha, exigindo SO e cliente', async () => {
 const textosDoCabecalho = () => (
   [...tela.querySelectorAll('th')].map((th) => th.querySelector('span')?.textContent.trim()).filter(Boolean)
 );
+const cartao = (nome) => [...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith(nome));
 const primeiraColuna = () => [...tela.querySelectorAll('tbody tr')].map((tr) => tr.cells[0].textContent);
 
 test('exclui uma coluna, com o filtro dela, e traz de volta', async () => {
@@ -221,7 +222,6 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
   await clicar(botao('Parcial'));
   expect(tela.querySelector('table')).toBeNull();
 
-  const cartao = (nome) => [...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith(nome));
   expect(cartao('Sem área').textContent).toContain('2 Linhas');
   await clicar(cartao('NÍVEL'));
   expect(textosDoCabecalho()).toEqual([
@@ -229,10 +229,25 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
     'Mob/Desmob', 'Status', 'Link dos docs',
   ]);
   expect(primeiraColuna()).toEqual(['100']);
+});
 
-  await clicar(botao('← Áreas'));
+test('visão parcial: várias áreas abertas, cada uma com a tabela e os filtros dela', async () => {
+  await editar(0, 'Área', 'NÍVEL');
+  await clicar(botao('Parcial'));
+  await clicar(cartao('NÍVEL'));
   await clicar(cartao('Sem área'));
-  expect(primeiraColuna()).toEqual(['200', '300']);
+  const secoes = () => [...tela.querySelectorAll('section')].map((s) => s.getAttribute('aria-label'));
+  expect(secoes()).toEqual(['NÍVEL', 'Sem área']);
+  expect(cartao('NÍVEL').getAttribute('aria-pressed')).toBe('true');
+
+  const semArea = tela.querySelector('section[aria-label="Sem área"]');
+  await digitar(semArea.querySelector('input[type="search"]'), 'gama');
+  expect(primeiraColuna()).toEqual(['100', '300']);
+
+  await clicar(cartao('NÍVEL')); // clicar de novo no card fecha a área
+  expect(secoes()).toEqual(['Sem área']);
+  await clicar(botao('Fechar'));
+  expect(secoes()).toEqual([]);
 
   await clicar(botao('Completo'));
   expect(indices()).toHaveLength(3);
@@ -240,7 +255,7 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
 
 test('a visão parcial não deixa alterar nada', async () => {
   await clicar(botao('Parcial'));
-  await clicar([...tela.querySelectorAll('button')].find((b) => b.textContent.startsWith('Sem área')));
+  await clicar(cartao('Sem área'));
 
   await clicar(tela.querySelector('tbody td'));
   expect(tela.querySelector('tbody input, tbody textarea, tbody select')).toBeNull();

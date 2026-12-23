@@ -5,6 +5,7 @@ import base from '../pages/ListaRelatorios.module.css';
 import styles from './FiltroDeColuna.module.css';
 
 const LARGURA = 290;
+const ALTURA_MAXIMA = 440;
 const MARGEM = 8;
 
 /**
@@ -56,11 +57,13 @@ function FiltroDeColuna({ coluna, opcoes, aceitos, ordem, ancora, onOrdenar, onF
     onFechar();
   };
 
+  // Coluna perto do fim da janela: o menu sobe o necessário para caber inteiro
+  const topo = Math.max(MARGEM, Math.min(ancora.bottom + 4, window.innerHeight - ALTURA_MAXIMA - MARGEM));
   const posicao = {
-    top: ancora.bottom + 4,
+    top: topo,
     left: Math.max(MARGEM, Math.min(ancora.left, window.innerWidth - LARGURA - MARGEM)),
     width: LARGURA,
-    maxHeight: window.innerHeight - ancora.bottom - 4 - MARGEM,
+    maxHeight: Math.min(ALTURA_MAXIMA, window.innerHeight - topo - MARGEM),
   };
 
   return (
@@ -122,16 +125,18 @@ function FiltroDeColuna({ coluna, opcoes, aceitos, ordem, ancora, onOrdenar, onF
   );
 }
 
-/** Fecha com Esc ou clique fora, como um menu. */
+/** Fecha com Esc, clique fora ou ao rolar a página, que deixaria o menu longe da coluna. */
 function useFecharAoSair(elemento, onFechar) {
   useEffect(() => {
     const aoClicar = (e) => { if (!elemento.current?.contains(e.target)) onFechar(); };
     const aoTeclar = (e) => { if (e.key === 'Escape') onFechar(); };
     document.addEventListener('pointerdown', aoClicar);
     document.addEventListener('keydown', aoTeclar);
+    window.addEventListener('scroll', onFechar);
     return () => {
       document.removeEventListener('pointerdown', aoClicar);
       document.removeEventListener('keydown', aoTeclar);
+      window.removeEventListener('scroll', onFechar);
     };
   }, [elemento, onFechar]);
 }
