@@ -33,14 +33,20 @@ function TabelaBacklog({
   const editavel = Boolean(onAlterar);
   const todasSelecionadas = visiveis.length > 0 && visiveis.every(({ id }) => selecionadas.has(id));
   const larguraTotal = colunas.reduce((soma, { largura }) => soma + largura, editavel ? LARGURA_SELECAO : 0);
+  const largura = colunas.some(({ elastica }) => elastica)
+    ? { width: '100%', minWidth: larguraTotal }
+    : { width: larguraTotal };
 
   return (
     <>
       <div className={styles.rolagem} onScroll={menu ? fecharMenu : undefined}>
-        <table className={`${styles.tabela} ${editavel ? styles.comSelecao : ''}`} style={{ width: larguraTotal }}>
+        <table className={`${styles.tabela} ${editavel ? styles.comSelecao : ''}`} style={largura}>
           <colgroup>
             {editavel && <col style={{ width: LARGURA_SELECAO }} />}
-            {colunas.map(({ chave, largura }) => <col key={chave} style={{ width: largura }} />)}
+            {/* Sem largura, a coluna fica com o que sobrar das outras */}
+            {colunas.map(({ chave, largura: daColuna, elastica }) => (
+              <col key={chave} style={elastica ? undefined : { width: daColuna }} />
+            ))}
           </colgroup>
           <thead>
             <tr>

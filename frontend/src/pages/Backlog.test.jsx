@@ -239,7 +239,7 @@ test('visão parcial: um card por área abre as linhas dela, só com as colunas 
   await clicar(cartao('NÍVEL'));
   expect(textosDoCabecalho()).toEqual([
     'SO', 'Área', 'Cliente', 'Sales Person', 'Valor (US$)', 'Descrição', 'PO / Contrato', 'Diárias', 'Qtd. técnicos',
-    'Mob/Desmob', 'Status', 'Link dos docs',
+    'Status', 'Link dos docs',
   ]);
   expect(primeiraColuna()).toEqual(['100']);
 });
