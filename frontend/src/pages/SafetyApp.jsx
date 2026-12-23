@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useSafetyApp } from '../hooks/useSafetyApp';
+import { usePlanilhaDoBot } from '../hooks/usePlanilhaDoBot';
+import { LINK_LIGAR } from '../services/safetyAppService';
+import JobsDoBot from '../components/JobsDoBot';
 import { ESTADOS_BOT, descreverPausa, jobPendente } from '../constants/safetyApp';
 import base from './ListaRelatorios.module.css';
 import botoes from './SolicitacoesAcesso.module.css';
@@ -14,13 +17,15 @@ import styles from './SafetyApp.module.css';
  */
 function SafetyApp({ servico, onVoltar }) {
   const bot = useSafetyApp(servico);
+  // O bot grava o resultado ao fim de cada job, e é aí que o estado ou a pausa muda
+  const planilha = usePlanilhaDoBot(servico, bot.conexao === 'pronta', `${bot.estado}-${bot.pausa?.numero}`);
 
   return (
     <div className={base.container}>
       <header className={base.cabecalho}>
         <div>
           <h1 className={base.titulo}>safetyApp</h1>
-          <p className={base.subtitulo}>Preenche o Site Safety com as jobs do jobs.xlsx, neste computador</p>
+          <p className={base.subtitulo}>Preenche o Site Safety com as jobs cadastradas aqui</p>
         </div>
         <button type="button" className={botoes.btnSecundario} onClick={onVoltar}>← Voltar</button>
       </header>
@@ -28,28 +33,37 @@ function SafetyApp({ servico, onVoltar }) {
       {bot.conexao === 'conectando' && <p className={base.vazio}>Procurando o bot neste computador...</p>}
       {bot.conexao === 'desligada' && <ComoLigar />}
       {bot.conexao === 'recusada' && <p className={base.erro} role="alert">{bot.erro}</p>}
-      {bot.conexao === 'pronta' && <PainelDoBot bot={bot} />}
+      {bot.conexao === 'pronta' && <PainelDoBot bot={bot} planilha={planilha} />}
     </div>
   );
 }
 
 function ComoLigar() {
   return (
-    <section className={styles.cartao} role="status">
-      <h2 className={styles.tituloCartao}>O bot não está ligado neste computador</h2>
-      <ol className={styles.passos}>
-        <li>Abra a pasta do bot (BotSiteSafety).</li>
-        <li>Dê dois cliques em <strong>iniciar_safetyapp.bat</strong> e deixe a janela aberta.</li>
-        <li>Se o navegador pedir acesso a este dispositivo ou à rede local, permita.</li>
-      </ol>
-      <p className={base.subtitulo}>Esta tela conecta sozinha assim que o bot estiver ligado.</p>
+    <section className={styles.cartao}>
+      <div className={styles.linhaEstado}>
+        <h2 className={styles.tituloCartao} role="status">O bot está desligado</h2>
+        {/* Link, e não fetch: é o Windows que abre o programa */}
+        <a className={styles.btnLigar} href={LINK_LIGAR}>Ligar o bot</a>
+      </div>
+      <p className={styles.instrucao}>
+        Se o navegador perguntar, permita abrir o programa e o acesso a este dispositivo. A tela conecta sozinha em alguns segundos.
+      </p>
+      <details className={styles.detalhes}>
+        <summary>Não aconteceu nada? Configure este computador (só uma vez)</summary>
+        <ol className={styles.passos}>
+          <li>Abra a pasta do bot (BotSiteSafety).</li>
+          <li>Dê dois cliques em <strong>instalar_safetyapp.bat</strong>.</li>
+          <li>Volte aqui e clique em <strong>Ligar o bot</strong>.</li>
+        </ol>
+      </details>
     </section>
   );
 }
 
-function PainelDoBot({ bot }) {
+function PainelDoBot({ bot, planilha }) {
   const { rotulo, tom, rodando } = ESTADOS_BOT[bot.estado];
-  const pendentes = bot.jobs.lista.filter(jobPendente).length;
+  const pendentes = planilha.jobs.filter(jobPendente).length;
 
   const handleParar = () => {
     if (window.confirm('Parar o bot agora? O Chrome dele será fechado e a job em andamento continuará pendente.')) bot.parar();
@@ -67,7 +81,12 @@ function PainelDoBot({ bot }) {
               Parar bot
             </button>
           ) : (
-            <button type="button" className={botoes.btnAprovar} onClick={bot.iniciar} disabled={bot.enviando || pendentes === 0}>
+            <button
+              type="button"
+              className={botoes.btnAprovar}
+              onClick={bot.iniciar}
+              disabled={bot.enviando || planilha.enviando || pendentes === 0}
+            >
               ▶ Rodar bot
             </button>
           )}
@@ -77,7 +96,7 @@ function PainelDoBot({ bot }) {
         )}
       </section>
 
-      <Jobs jobs={bot.jobs} pendentes={pendentes} onAtualizar={bot.atualizarJobs} />
+      <JobsDoBot planilha={planilha} pendentes={pendentes} bloqueado={rodando} />
       <Registro linhas={bot.linhas} />
     </>
   );
@@ -91,44 +110,6 @@ function AvisoDePausa({ pausa, onContinuar, enviando }) {
       <p className={styles.instrucao}>{instrucao}</p>
       <button type="button" className={botoes.btnAprovar} onClick={onContinuar} disabled={enviando}>{botao}</button>
     </div>
-  );
-}
-
-function Jobs({ jobs, pendentes, onAtualizar }) {
-  const { lista, erro } = jobs;
-  return (
-    <section className={styles.secao}>
-      <div className={styles.linhaEstado}>
-        <h2 className={styles.tituloCartao}>Jobs da planilha ({pendentes} {pendentes === 1 ? 'pendente' : 'pendentes'})</h2>
-        <button type="button" className={botoes.btnSecundario} onClick={onAtualizar}>Atualizar</button>
-      </div>
-      {erro && <p className={base.erro} role="alert">{erro}</p>}
-      {!erro && pendentes === 0 && (
-        <p className={base.subtitulo}>
-          Para rodar, acrescente uma linha na aba Jobs do jobs.xlsx com o Status vazio ou Pendente, salve e clique em Atualizar.
-        </p>
-      )}
-      {lista.length > 0 && (
-        <div className={styles.rolagem}>
-          <table className={styles.tabela}>
-            <thead>
-              <tr><th>Job</th><th>Status</th><th>Processado em</th><th>Mensagem</th></tr>
-            </thead>
-            <tbody>
-              {lista.map((job, indice) => (
-                // O número da job pode se repetir na planilha; a posição, não
-                <tr key={indice}>
-                  <td>{job.job}</td>
-                  <td>{job.status || 'Pendente'}</td>
-                  <td>{job.processadoEm}</td>
-                  <td>{job.mensagem}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
   );
 }
 

@@ -8,21 +8,32 @@ login da Emerson salvo no PC e para na Assinatura para revisão humana.
 aba safetyApp (navegador) → agente em 127.0.0.1:3718 → bot.py → Chrome
 ```
 
-## Instalar
+## Instalar (uma vez por PC)
 
-1. Copie `agente/` e `iniciar_safetyapp.bat` para a pasta do bot (a do `bot.py`,
-   já instalada com o `instalar.bat`).
+1. Copie `agente/`, `safetyapp.pyw` e `instalar_safetyapp.bat` para a pasta do bot
+   (a do `bot.py`, já instalada com o `instalar.bat`).
 2. Copie `safetyapp.exemplo.json` para lá como `safetyapp.json` e preencha com o
    mesmo Supabase do frontend (a chave **pública**, nunca a `service_role`).
-3. Dê dois cliques em `iniciar_safetyapp.bat` e deixe a janela aberta.
-4. Abra a aba safetyApp. Na primeira vez o navegador pede acesso a este
-   dispositivo/rede local: permita.
+3. Dê dois cliques em `instalar_safetyapp.bat`. Ele registra o endereço
+   `safetyapp://` no Windows, só para o seu usuário. Se a pasta mudar de lugar,
+   rode de novo.
+
+## Usar
+
+Tudo pela aba safetyApp: **Ligar o bot**, cadastrar as jobs e **Rodar bot**. O
+agente roda sem janela e se desliga sozinho após 30 minutos sem uso. As jobs
+continuam no `jobs.xlsx`, que o app lê e grava; ele não precisa ser aberto.
+
+Deu problema? Veja `logs/safetyapp.log` na pasta do bot, ou rode
+`.venv\Scripts\python -m agente` lá para ver as mensagens na tela. Depois de
+atualizar os arquivos do agente, encerre o que estiver ligado.
 
 ## Segurança
 
 - Escuta só em `127.0.0.1` e só aceita as origens do `safetyapp.json`.
 - Todo pedido leva o token do Auto RDO, e o agente confirma no Supabase
   (`meu_perfil()`, migração 009) que a conta é de administrador.
+- `safetyapp://` só liga o agente: nada do endereço é repassado a ele.
 
 ## Estrutura
 
@@ -32,7 +43,9 @@ aba safetyApp (navegador) → agente em 127.0.0.1:3718 → bot.py → Chrome
 | `pausas.py` | Tipos de parada do bot; para tratar uma nova, acrescente à lista |
 | `execucao.py` | Iniciar, continuar e parar, uma execução por vez |
 | `processo.py` | Abrir e encerrar o processo (Windows ou Linux) |
-| `planilha.py` | Leitura da aba Jobs |
+| `planilha.py` | Ler e alterar as abas Jobs e Padroes; cada tipo de campo é uma classe |
+| `ociosidade.py` | Desligar o agente sem uso |
+| `instalar.py` | Registrar o `safetyapp://` no Windows |
 | `servidor.py` | Rotas HTTP |
 
 Testes, nesta pasta: `python -m unittest discover -s tests -t .` (precisa de `openpyxl`).

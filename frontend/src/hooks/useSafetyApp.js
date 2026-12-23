@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AgenteDesligadoError } from '../services/safetyAppService';
+import { mensagemDe, useComando } from './useComando';
 
 const INTERVALO_MS = 1000;
 const INTERVALO_DESLIGADO_MS = 3000;
 const MAX_LINHAS = 2000;
 
 const INICIAL = { conexao: 'conectando', estado: 'parado', pausa: null, linhas: [], erro: null };
-
-const mensagemDe = (err) => err.message || 'Algo deu errado. Tente novamente.';
 
 /**
  * Acompanha o bot enquanto a tela está aberta. Fechar a tela não para o bot:
@@ -16,9 +15,7 @@ const mensagemDe = (err) => err.message || 'Algo deu errado. Tente novamente.';
  */
 export function useSafetyApp(servico) {
   const [situacao, setSituacao] = useState(INICIAL);
-  const [jobs, setJobs] = useState({ lista: [], erro: null });
-  const [enviando, setEnviando] = useState(false);
-  const [erroComando, setErroComando] = useState(null);
+  const { enviando, erro: erroComando, executar } = useComando();
   const lido = useRef({ execucao: 0, total: 0 }); // até onde o log já foi recebido
 
   useEffect(() => {
@@ -59,42 +56,19 @@ export function useSafetyApp(servico) {
     return () => { cancelado = true; clearTimeout(timer); };
   }, [servico]);
 
-  const { conexao, estado, pausa } = situacao;
-  const numeroPausa = pausa?.numero;
+  const numeroPausa = situacao.pausa?.numero;
 
-  const atualizarJobs = useCallback(() => servico.listarJobs().then(
-    (lista) => setJobs({ lista, erro: null }),
-    (err) => setJobs((atuais) => ({ ...atuais, erro: mensagemDe(err) }))
-  ), [servico]);
-
-  // O bot grava o resultado ao fim de cada job, e é aí que o estado ou a pausa muda
-  useEffect(() => {
-    if (conexao === 'pronta') atualizarJobs();
-  }, [conexao, estado, numeroPausa, atualizarJobs]);
-
-  const comandar = async (acao) => {
-    setEnviando(true);
-    setErroComando(null);
-    try {
-      await acao();
-    } catch (err) {
-      setErroComando(mensagemDe(err));
-    } finally {
-      setEnviando(false);
-    }
-  };
-
-  const iniciar = () => comandar(async () => {
+  const iniciar = () => executar(async () => {
     await servico.iniciar();
     setSituacao((atual) => ({ ...atual, estado: 'executando' }));
   });
-  const continuar = () => comandar(async () => {
+  const continuar = () => executar(async () => {
     await servico.continuar(numeroPausa);
     setSituacao((atual) => (atual.pausa?.numero === numeroPausa
       ? { ...atual, estado: 'executando', pausa: null }
       : atual));
   });
-  const parar = () => comandar(servico.parar);
+  const parar = () => executar(servico.parar);
 
-  return { ...situacao, jobs, enviando, erroComando, iniciar, continuar, parar, atualizarJobs };
+  return { ...situacao, enviando, erroComando, iniciar, continuar, parar };
 }

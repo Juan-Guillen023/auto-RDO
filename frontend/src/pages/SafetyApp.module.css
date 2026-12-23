@@ -63,28 +63,27 @@
   color: #334155;
 }
 
-.rolagem {
-  overflow-x: auto;
+.detalhes {
+  font-size: 14px;
+  color: #475569;
 }
 
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
+.detalhes summary {
+  cursor: pointer;
+}
+
+.btnLigar {
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #ffffff;
   font-size: 13px;
-  color: #334155;
-}
-
-.tabela th,
-.tabela td {
-  padding: 8px 12px 8px 0;
-  border-bottom: 1px solid #e2e8f0;
-  text-align: left;
-  vertical-align: top;
-}
-
-.tabela th {
-  color: #64748b;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.btnLigar:hover {
+  background: #1e40af;
 }
 
 .registro {

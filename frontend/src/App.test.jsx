@@ -16,9 +16,10 @@ vi.mock('./services/solicitacoesService', () => ({
   decidirSolicitacao: vi.fn(),
 }));
 vi.mock('./services/safetyAppService', () => ({
+  LINK_LIGAR: '',
   safetyAppService: {
     situacao: vi.fn().mockReturnValue(new Promise(() => {})),
-    listarJobs: vi.fn().mockReturnValue(new Promise(() => {})),
+    lerPlanilha: vi.fn().mockReturnValue(new Promise(() => {})),
   },
 }));
 vi.mock('./services/rdoService', () => ({ baixarBlob: vi.fn() }));

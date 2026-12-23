@@ -58,6 +58,19 @@ class Execucao:
             self._pausa = None
             self._encerrar(self._processo)
 
+    def rodando(self):
+        with self._trava:
+            return self._processo is not None
+
+    def com_bot_parado(self, acao):
+        """Executa `acao` garantindo que o bot não comece no meio dela. O bot
+        carrega a planilha ao iniciar e a regrava a cada job: uma alteração
+        feita enquanto ele roda seria perdida."""
+        with self._trava:
+            if self._processo is not None:
+                raise AcaoInvalida("Espere o bot terminar para alterar as jobs.")
+            return acao()
+
     def situacao(self, desde=0):
         """Estado atual e as linhas de log a partir da de número `desde`."""
         with self._trava:
