@@ -1,0 +1,260 @@
+.rolagem {
+  overflow: auto;
+  max-height: calc(100vh - 285px);
+  min-height: 260px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* "separate": com "collapse" as bordas do cabeçalho fixo somem ao rolar */
+.tabela {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  color: #334155;
+}
+
+.tabela th,
+.tabela td {
+  border-right: 1px solid transparent;
+  border-bottom: 1px solid #eef2f7;
+  text-align: left;
+}
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  border-bottom-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.tabela td {
+  overflow: hidden;
+  height: 40px;
+  padding: 0 10px;
+  background: #ffffff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A seleção e a primeira coluna ficam paradas ao rolar para o lado */
+.tabela tr > :nth-child(1),
+.comSelecao tr > :nth-child(2) {
+  position: sticky;
+  z-index: 1;
+}
+
+.tabela tr > :nth-child(1) { left: 0; }
+.comSelecao tr > :nth-child(2) { left: 40px; }
+
+.tabela:not(.comSelecao) tr > :nth-child(1),
+.comSelecao tr > :nth-child(2) {
+  border-right-color: #cbd5e1;
+}
+
+/* Mais específica que a regra geral do th, que tem z-index menor */
+.tabela thead tr > :nth-child(1),
+.comSelecao thead tr > :nth-child(2) {
+  z-index: 3;
+}
+
+.tabela .selecao {
+  padding: 0;
+  text-align: center;
+}
+
+.botaoColuna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: none;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botaoColuna:hover {
+  background: #e2e8f0;
+}
+
+.filtrada {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tabela .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela .calculada {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+/* Linhas da mesma SO que não concordam; o title mostra todos os valores */
+.tabela td.divergente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.editavel {
+  cursor: text;
+}
+
+.tabela tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.tabela tbody tr.selecionada td {
+  background: #eff6ff;
+}
+
+.tabela tbody tr.destacada td {
+  background: #f0fdf4;
+}
+
+.tabela td.editavel:hover,
+.tabela td.editavel:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
+.funil {
+  flex-shrink: 0;
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.botaoColuna:hover .funil {
+  stroke: #475569;
+}
+
+.filtrada .funil,
+.filtrada:hover .funil {
+  fill: #1d4ed8;
+  stroke: #1d4ed8;
+}
+
+.tabela .emEdicao {
+  background: #eff6ff;
+}
+
+.tituloEmEdicao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px 7px 10px;
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btnExcluirColuna {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #dc2626;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btnExcluirColuna:hover {
+  background: #fee2e2;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cinza { background: #f1f5f9; color: #475569; }
+.azul { background: #dbeafe; color: #1e40af; }
+.ciano { background: #cffafe; color: #155e75; }
+.violeta { background: #ede9fe; color: #5b21b6; }
+.ambar { background: #fef3c7; color: #92400e; }
+.verde { background: #dcfce7; color: #166534; }
+
+.botaoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.botaoLink:hover {
+  border-color: #93c5fd;
+  background: #dbeafe;
+}
+
+.botaoLink svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tabela td.editando {
+  overflow: visible;
+  padding: 2px;
+  white-space: normal;
+}
+
+.editando input,
+.editando textarea,
+.editando select {
+  display: block;
+  width: 100%;
+  min-height: 31px;
+  padding: 4px 7px;
+  border: 2px solid #1d4ed8;
+  border-radius: 4px;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.editando [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.erroDaCelula {
+  display: block;
+  padding: 3px 4px;
+  color: #dc2626;
+  font-size: 12px;
+}

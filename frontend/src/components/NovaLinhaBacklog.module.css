@@ -1,0 +1,46 @@
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 12px 16px;
+  margin-top: 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+}
+
+.campo textarea {
+  height: 38px;
+  resize: vertical;
+}
+
+.campo [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.erro {
+  color: #dc2626;
+  font-size: 12px;
+}

@@ -3,12 +3,14 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { relatorioRepository, pdfRepository, rdoAssinadoRepository } = vi.hoisted(() => ({
+const { backlogRepository, colunasBacklogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository } = vi.hoisted(() => ({
+  colunasBacklogRepository: { listarOcultas: vi.fn().mockResolvedValue([]) },
+  backlogRepository: { listar: vi.fn().mockReturnValue(new Promise(() => {})) },
   relatorioRepository: { listar: vi.fn() },
   pdfRepository: { baixar: vi.fn() },
   rdoAssinadoRepository: { listar: vi.fn(), baixar: vi.fn(), enviar: vi.fn(), excluir: vi.fn() },
 }));
-vi.mock('./repositories', () => ({ relatorioRepository, pdfRepository, rdoAssinadoRepository }));
+vi.mock('./repositories', () => ({ backlogRepository, colunasBacklogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository }));
 vi.mock('./services/perfilService', () => ({ carregarPerfil: vi.fn() }));
 vi.mock('./services/solicitacoesService', () => ({
   DECISOES: ['tecnico', 'visualizador', 'recusar'],
@@ -256,6 +258,20 @@ describe('aprovação de contas', () => {
     carregarPerfil.mockResolvedValue(TECNICO);
     await renderizar();
     expect(botoes()).not.toContain('🦺 safetyApp');
+  });
+
+  test('só o admin vê e abre a aba Backlog', async () => {
+    carregarPerfil.mockResolvedValue(TECNICO);
+    await renderizar();
+    expect(botoes()).not.toContain('📋 Backlog');
+
+    await act(async () => raiz.unmount());
+    raiz = createRoot(tela);
+    carregarPerfil.mockResolvedValue(ADMIN);
+    listarSolicitacoes.mockResolvedValue([]);
+    await renderizar();
+    await clicar('📋 Backlog');
+    expect(tela.querySelector('h1').textContent).toBe('Backlog');
   });
 
   test('admin abre a aba safetyApp e volta', async () => {
