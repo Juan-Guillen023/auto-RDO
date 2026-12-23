@@ -66,7 +66,7 @@ function PainelDoBot({ bot, planilha }) {
   const pendentes = planilha.jobs.filter(jobPendente).length;
 
   const handleParar = () => {
-    if (window.confirm('Parar o bot agora? O Chrome dele será fechado e a job em andamento continuará pendente.')) bot.parar();
+    if (window.confirm('Parar o bot agora? O Chrome dele será fechado. A job em andamento continuará pendente, e as que esperam assinatura ficam nas listas incompletas do Site Safety.')) bot.parar();
   };
 
   return (

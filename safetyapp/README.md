@@ -2,7 +2,7 @@
 
 A aba **safetyApp** do Auto RDO (só para administradores) comanda o bot que está
 no PC de quem usa. O bot não roda no Render porque abre um Chrome visível, usa o
-login da Emerson salvo no PC e para na Assinatura para revisão humana.
+login da Emerson salvo no PC e deixa os formulários na Assinatura para revisão humana.
 
 ```
 aba safetyApp (navegador) → agente em 127.0.0.1:3718 → bot.py → Chrome
@@ -19,6 +19,10 @@ aba safetyApp (navegador) → agente em 127.0.0.1:3718 → bot.py → Chrome
    rode de novo.
 
 ## Usar
+
+O bot preenche as jobs uma a uma, cada uma na sua aba do Chrome, e deixa todas
+abertas na Assinatura para você revisar, assinar e enviar no final. São até 10
+abas por vez (`MAX_ABAS_PRONTAS` no `config.py` do bot).
 
 Tudo pela aba safetyApp: **Ligar o bot**, cadastrar as jobs e **Rodar bot**. O
 agente roda sem janela e se desliga sozinho após 30 minutos sem uso. As jobs
