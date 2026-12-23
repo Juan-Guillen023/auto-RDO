@@ -4,8 +4,9 @@ import EditorRelatorio from './pages/EditorRelatorio';
 import ConsultaRelatorios from './pages/ConsultaRelatorios';
 import SolicitacoesAcesso from './pages/SolicitacoesAcesso';
 import SafetyApp from './pages/SafetyApp';
+import Backlog from './pages/Backlog';
 import { usePerfil } from './hooks/usePerfil';
-import { relatorioRepository, pdfRepository, rdoAssinadoRepository } from './repositories';
+import { backlogRepository, relatorioRepository, pdfRepository, rdoAssinadoRepository } from './repositories';
 import * as solicitacoesService from './services/solicitacoesService';
 import { safetyAppService } from './services/safetyAppService';
 import styles from './components/AuthGate.module.css';
@@ -68,6 +69,7 @@ function App() {
 
 /** Telas só do admin: cada chave é uma aba da barra. */
 const TELAS_ADMIN = {
+  backlog: (voltar) => <Backlog repositorio={backlogRepository} onVoltar={voltar} />,
   solicitacoes: (voltar) => <SolicitacoesAcesso servico={solicitacoesService} onVoltar={voltar} />,
   safetyApp: (voltar) => <SafetyApp servico={safetyAppService} onVoltar={voltar} />,
 };
@@ -84,6 +86,9 @@ function AreaDoAdmin({ children }) {
   return (
     <>
       <nav className={styles.barraAdmin} aria-label="Administração">
+        <button type="button" className={styles.btnSair} onClick={() => setAba('backlog')}>
+          📋 Backlog
+        </button>
         <button type="button" className={styles.btnSair} onClick={() => setAba('safetyApp')}>
           🦺 safetyApp
         </button>

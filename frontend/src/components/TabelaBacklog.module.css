@@ -1,0 +1,156 @@
+.rolagem {
+  overflow: auto;
+  max-height: calc(100vh - 210px);
+  min-height: 260px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* "separate": com "collapse" as bordas do cabeçalho fixo somem ao rolar */
+.tabela {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  color: #334155;
+}
+
+.tabela th,
+.tabela td {
+  border-right: 1px solid #eef2f7;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: #f1f5f9;
+}
+
+.tabela td {
+  overflow: hidden;
+  height: 36px;
+  padding: 0 10px;
+  background: #ffffff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A seleção e o Index ficam parados ao rolar para o lado */
+.tabela tr > :nth-child(1),
+.tabela tr > :nth-child(2) {
+  position: sticky;
+  z-index: 1;
+}
+
+.tabela tr > :nth-child(1) { left: 0; }
+.tabela tr > :nth-child(2) { left: 40px; border-right-color: #cbd5e1; }
+
+.tabela thead tr > :nth-child(1),
+.tabela thead tr > :nth-child(2) {
+  z-index: 3;
+}
+
+.tabela .selecao {
+  padding: 0;
+  text-align: center;
+}
+
+.botaoColuna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: none;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botaoColuna:hover {
+  background: #e2e8f0;
+}
+
+.filtrada {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tabela .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela .calculada {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.editavel {
+  cursor: text;
+}
+
+.tabela tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.tabela tbody tr.selecionada td {
+  background: #eff6ff;
+}
+
+.tabela tbody tr.destacada td {
+  background: #f0fdf4;
+}
+
+.tabela td.editavel:hover,
+.tabela td.editavel:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
+.tabela a {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.tabela td.editando {
+  overflow: visible;
+  padding: 2px;
+  white-space: normal;
+}
+
+.editando input,
+.editando textarea,
+.editando select {
+  display: block;
+  width: 100%;
+  min-height: 31px;
+  padding: 4px 7px;
+  border: 2px solid #1d4ed8;
+  border-radius: 4px;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.editando [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.erroDaCelula {
+  display: block;
+  padding: 3px 4px;
+  color: #dc2626;
+  font-size: 12px;
+}

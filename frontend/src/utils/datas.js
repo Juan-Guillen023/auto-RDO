@@ -61,3 +61,13 @@ export function gradeDoMes(ano, mes) {
     new Date(inicioGrade.getFullYear(), inicioGrade.getMonth(), inicioGrade.getDate() + i)
   );
 }
+
+/**
+ * Converte "AAAA-MM-DD" (banco e <input type="date">) em Date (meia-noite
+ * local), ou null se estiver vazia ou não existir.
+ * @param {string | null | undefined} iso
+ * @returns {Date | null}
+ */
+export function parseDataISO(iso) {
+  return iso ? parseDataBR(iso.split('-').reverse().join('/')) : null;
+}
