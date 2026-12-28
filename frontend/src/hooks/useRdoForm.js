@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { mascaraData, mascaraHora } from '../utils/mascaras';
+import { mascaraData, mascaraHora, mascaraNumero } from '../utils/mascaras';
 import { atualizarDia, atualizarAtividade } from '../utils/diasUtils';
 import { gerarIntervalo } from '../utils/intervaloDias';
 import { comprimirImagem } from '../utils/imagens';
 import { novaAtividade } from '../constants/atividade';
+import { IDIOMA_PADRAO } from '../constants/idiomas';
 
 
 const CAMPOS_INICIAIS = {
+  numero: '',
+  so: '',
+  idioma: IDIOMA_PADRAO,
   cliente: '',
   projeto: '',
   task: '',
@@ -17,6 +21,13 @@ const CAMPOS_INICIAIS = {
   localizacao: '',
   dataInicio: '',
   dataFim: '',
+};
+
+/** Campos que formatam o que é digitado; os demais guardam o texto como veio. */
+const MASCARAS = {
+  numero: mascaraNumero,
+  dataInicio: mascaraData,
+  dataFim: mascaraData,
 };
 
 /**
@@ -33,7 +44,7 @@ export function useRdoForm(inicial) {
 
   const handleCampoChange = (nome, valor) => {
     const ehData = nome === 'dataInicio' || nome === 'dataFim';
-    const novosCampos = { ...campos, [nome]: ehData ? mascaraData(valor) : valor };
+    const novosCampos = { ...campos, [nome]: MASCARAS[nome]?.(valor) ?? valor };
     setCampos(novosCampos);
 
     // Os dias são consequência direta de o usuário mudar uma data, então são

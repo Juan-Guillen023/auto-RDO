@@ -40,7 +40,7 @@ import { baixarBlob } from './services/rdoService';
 
 const relatorio = (dados) => ({
   userId: 'tecnico', autorEmail: 't@x.com', tecnico: 'João', po: '', task: '',
-  dataInicio: '01/09/2026', dataFim: '03/09/2026', atualizadoEm: new Date(), ...dados,
+  dataInicio: '01/09/2026', dataFim: '03/09/2026', numero: '', so: '', idioma: '', criadoEm: new Date(2026, 8, 1), atualizadoEm: new Date(), ...dados,
 });
 const FINALIZADO = relatorio({ id: 'r1', cliente: 'ACME', status: 'finalizado' });
 const EM_ANDAMENTO = relatorio({ id: 'r2', cliente: 'Beta', status: 'em_andamento' });
@@ -98,7 +98,7 @@ describe('visualizador', () => {
     await clicar('PDF');
 
     expect(pdfRepository.baixar).toHaveBeenCalledWith('r1');
-    expect(baixarBlob).toHaveBeenCalledWith(pdf, 'RDO_ACME_01-09-2026_a_03-09-2026.pdf');
+    expect(baixarBlob).toHaveBeenCalledWith(pdf, '01 - 03 set 2026 - ACME_PT.pdf');
   });
 
   test('PDF indisponível mostra o erro e libera o botão', async () => {
@@ -212,6 +212,45 @@ describe('RDO assinado na lista do técnico', () => {
 
     expect(rdoAssinadoRepository.excluir).toHaveBeenCalledWith(ANEXO);
     expect(botoes()).not.toContain('RDO assinado.pdf');
+  });
+});
+
+describe('número do relatório do técnico', () => {
+  const MEU = { userId: 'eu', status: 'finalizado', cliente: 'ACME' };
+
+  beforeEach(() => {
+    carregarPerfil.mockResolvedValue(TECNICO);
+    relatorioRepository.listar.mockResolvedValue([
+      relatorio({ ...MEU, id: 'm2', cliente: 'Gama', so: '2251537', idioma: 'EN', criadoEm: new Date(2026, 8, 5) }),
+      relatorio({ ...MEU, id: 'm1', criadoEm: new Date(2026, 8, 1) }),
+    ]);
+  });
+
+  test('entra no nome do PDF baixado da lista', async () => {
+    const pdf = new Blob(['%PDF']);
+    pdfRepository.baixar.mockResolvedValue(pdf);
+    await renderizar();
+    await clicar('Finalizados (2)');
+    expect(tela.textContent).toContain('02Gama');
+    expect(tela.textContent).toContain('01ACME');
+    await act(async () => tela.querySelector('[aria-label="Baixar PDF do relatório Gama"]').click());
+
+    expect(baixarBlob).toHaveBeenCalledWith(pdf, '02. 01 - 03 set 2026 - Gama - 2251537_EN.pdf');
+  });
+
+  const numeroNoFormulario = () => tela.querySelector('form input').value;
+
+  test('relatório novo já abre com o próximo número', async () => {
+    await renderizar();
+    await clicar('+ Novo relatório');
+    expect(numeroNoFormulario()).toBe('3');
+  });
+
+  test('sem conseguir contar, o formulário abre com o número em branco', async () => {
+    await renderizar();
+    relatorioRepository.listar.mockRejectedValue(new Error('rede'));
+    await clicar('+ Novo relatório');
+    expect(numeroNoFormulario()).toBe('');
   });
 });
 

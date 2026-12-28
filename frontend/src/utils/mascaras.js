@@ -20,3 +20,10 @@ export const mascaraHora = (valor) =>
     .replace(/\D/g, '')
     .replace(/(\d{2})(\d)/, '$1:$2')
     .slice(0, 5);
+
+/**
+ * Mantém só os dígitos.
+ * @param {string} valor
+ * @returns {string}
+ */
+export const mascaraNumero = (valor) => valor.replace(/\D/g, '');
