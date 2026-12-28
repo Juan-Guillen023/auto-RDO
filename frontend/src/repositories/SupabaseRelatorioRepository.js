@@ -8,8 +8,6 @@ const SCHEMA_VERSION = 1;
 const COLUNAS_RESUMO = [
   'id', 'user_id', 'autor_email', 'cliente', 'projeto', 'data_inicio', 'data_fim', 'status', 'criado_em', 'atualizado_em',
   'numero:dados->campos->>numero',
-  'so:dados->campos->>so',
-  'idioma:dados->campos->>idioma',
   'tecnico:dados->campos->>tecnico',
   'po:dados->campos->>po',
   'task:dados->campos->>task',
@@ -219,8 +217,6 @@ function paraResumo(linha) {
     cliente: linha.cliente,
     projeto: linha.projeto,
     numero: linha.numero ?? '',
-    so: linha.so ?? '',
-    idioma: linha.idioma ?? '',
     tecnico: linha.tecnico ?? '',
     po: linha.po ?? '',
     task: linha.task ?? '',

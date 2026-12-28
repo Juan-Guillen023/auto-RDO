@@ -52,10 +52,10 @@ describe('IndexedDbRelatorioRepository', () => {
     const [repo] = criarAbas();
     const id = await repo.salvar(relatorio());
     const [{ criadoEm }] = await repo.listar();
-    await repo.salvar({ id, ...relatorio({ so: '2251537' }) });
+    await repo.salvar({ id, ...relatorio({ task: '2251537' }) });
 
     const [resumo] = await repo.listar();
-    expect(resumo).toMatchObject({ criadoEm, so: '2251537', numero: '' });
+    expect(resumo).toMatchObject({ criadoEm, task: '2251537', numero: '' });
     expect(resumo.atualizadoEm > criadoEm).toBe(true);
   });
 

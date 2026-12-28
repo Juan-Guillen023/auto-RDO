@@ -93,8 +93,6 @@ export class IndexedDbRelatorioRepository {
       cliente: campos.cliente,
       projeto: campos.projeto,
       numero: campos.numero ?? '',
-      so: campos.so ?? '',
-      idioma: campos.idioma ?? '',
       tecnico: campos.tecnico,
       po: campos.po,
       task: campos.task,

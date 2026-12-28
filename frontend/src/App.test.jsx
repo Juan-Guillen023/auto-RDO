@@ -40,7 +40,7 @@ import { baixarBlob } from './services/rdoService';
 
 const relatorio = (dados) => ({
   userId: 'tecnico', autorEmail: 't@x.com', tecnico: 'João', po: '', task: '',
-  dataInicio: '01/09/2026', dataFim: '03/09/2026', numero: '', so: '', idioma: '', criadoEm: new Date(2026, 8, 1), atualizadoEm: new Date(), ...dados,
+  dataInicio: '01/09/2026', dataFim: '03/09/2026', numero: '', criadoEm: new Date(2026, 8, 1), atualizadoEm: new Date(), ...dados,
 });
 const FINALIZADO = relatorio({ id: 'r1', cliente: 'ACME', status: 'finalizado' });
 const EM_ANDAMENTO = relatorio({ id: 'r2', cliente: 'Beta', status: 'em_andamento' });
@@ -98,7 +98,7 @@ describe('visualizador', () => {
     await clicar('PDF');
 
     expect(pdfRepository.baixar).toHaveBeenCalledWith('r1');
-    expect(baixarBlob).toHaveBeenCalledWith(pdf, '01 - 03 set 2026 - ACME_PT.pdf');
+    expect(baixarBlob).toHaveBeenCalledWith(pdf, '01 - 03 set 2026 - ACME.pdf');
   });
 
   test('PDF indisponível mostra o erro e libera o botão', async () => {
@@ -221,7 +221,7 @@ describe('número do relatório do técnico', () => {
   beforeEach(() => {
     carregarPerfil.mockResolvedValue(TECNICO);
     relatorioRepository.listar.mockResolvedValue([
-      relatorio({ ...MEU, id: 'm2', cliente: 'Gama', so: '2251537', idioma: 'EN', criadoEm: new Date(2026, 8, 5) }),
+      relatorio({ ...MEU, id: 'm2', cliente: 'Gama', task: '2251537', criadoEm: new Date(2026, 8, 5) }),
       relatorio({ ...MEU, id: 'm1', criadoEm: new Date(2026, 8, 1) }),
     ]);
   });
@@ -235,7 +235,7 @@ describe('número do relatório do técnico', () => {
     expect(tela.textContent).toContain('01ACME');
     await act(async () => tela.querySelector('[aria-label="Baixar PDF do relatório Gama"]').click());
 
-    expect(baixarBlob).toHaveBeenCalledWith(pdf, '02. 01 - 03 set 2026 - Gama - 2251537_EN.pdf');
+    expect(baixarBlob).toHaveBeenCalledWith(pdf, '02. 01 - 03 set 2026 - Gama - 2251537.pdf');
   });
 
   const numeroNoFormulario = () => tela.querySelector('form input').value;

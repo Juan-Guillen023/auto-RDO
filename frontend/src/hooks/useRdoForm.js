@@ -4,13 +4,10 @@ import { atualizarDia, atualizarAtividade } from '../utils/diasUtils';
 import { gerarIntervalo } from '../utils/intervaloDias';
 import { comprimirImagem } from '../utils/imagens';
 import { novaAtividade } from '../constants/atividade';
-import { IDIOMA_PADRAO } from '../constants/idiomas';
 
 
 const CAMPOS_INICIAIS = {
   numero: '',
-  so: '',
-  idioma: IDIOMA_PADRAO,
   cliente: '',
   projeto: '',
   task: '',

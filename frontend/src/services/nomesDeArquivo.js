@@ -1,6 +1,5 @@
 import { formatarPeriodoCurto } from '../utils/datas';
 import { formatarNumero } from '../utils/numeroRelatorio';
-import { IDIOMA_PADRAO } from '../constants/idiomas';
 
 /**
  * Datas que o documento cobre. O PDF de um único dia leva a data desse dia,
@@ -14,14 +13,15 @@ function periodoDoDocumento({ dataInicio, dataFim, dias }) {
 }
 
 /**
- * Ex: "01. 15 - 19 jun 2026 - Usina São Francisco - 2251537_EN"
- * Número ou SO não preenchidos ficam de fora, sem deixar separador sobrando.
+ * Ex: "01. 15 - 19 jun 2026 - Usina São Francisco - 2251537"
+ * A SO do atendimento é a Task do relatório. Número ou Task não preenchidos
+ * ficam de fora, sem deixar separador sobrando.
  */
-function nomeDoRdo({ numero, cliente, so, idioma, ...datas }) {
+function nomeDoRdo({ numero, cliente, task, ...datas }) {
   const { inicio, fim } = periodoDoDocumento(datas);
   const prefixo = numero ? `${formatarNumero(numero)}. ` : '';
-  const partes = [formatarPeriodoCurto(inicio, fim), cliente?.trim() || 'sem cliente', so?.trim()];
-  return `${prefixo}${partes.filter(Boolean).join(' - ')}_${idioma || IDIOMA_PADRAO}`;
+  const partes = [formatarPeriodoCurto(inicio, fim), cliente?.trim() || 'sem cliente', task?.trim()];
+  return `${prefixo}${partes.filter(Boolean).join(' - ')}`;
 }
 
 /** Ex: Timesheet_ACME_12-03-2026 ou Timesheet_ACME_10-03-2026_a_14-03-2026 */

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CircleCheck, Clock, FileText, Mail, Undo2 } from 'lucide-react';
 import ComIcone from '../components/ComIcone';
 import InputDinamico from '../components/InputDinamico';
-import SelectDinamico from '../components/SelectDinamico';
 import DiaBox from '../components/DiaBox';
 import SaveBar from '../components/SaveBar';
 import EmailModal from '../components/EmailModal';
@@ -15,7 +14,6 @@ import { useGeracao } from '../hooks/useGeracao';
 import { GERADORES, criarGeradorArquivamento } from '../services/geradores';
 import { ESCOPO_PERIODO, recortarPayload, validarCamposDoEscopo } from '../utils/escopoRelatorio';
 import { CAMINHOS } from '../rotas/caminhos';
-import { IDIOMAS } from '../constants/idiomas';
 import { FUNCIONALIDADES } from '../constants/funcionalidades';
 import styles from './FormularioRelatorio.module.css';
 
@@ -140,11 +138,9 @@ function FormularioRelatorio({ relatorio, repositorio, pdfRepository, onSalvo, o
         <InputDinamico label="Nº do relatório" value={campos.numero} onChange={(e) => handleCampoChange('numero', e.target.value)} placeholder="Contagem de relatórios do técnico..." required />
         <InputDinamico label="Cliente" value={campos.cliente} onChange={(e) => handleCampoChange('cliente', e.target.value)} placeholder="Nome do cliente..." required />
         <InputDinamico label="Projeto" value={campos.projeto} onChange={(e) => handleCampoChange('projeto', e.target.value)} placeholder="Nome do projeto..." required />
-        <InputDinamico label="SO" value={campos.so} onChange={(e) => handleCampoChange('so', e.target.value)} placeholder="Sales order..." />
         <InputDinamico label="Task" value={campos.task} onChange={(e) => handleCampoChange('task', e.target.value)} placeholder="Número da Task..." />
         <InputDinamico label="PO" value={campos.po} onChange={(e) => handleCampoChange('po', e.target.value)} placeholder="Purchase order..." />
         <InputDinamico label="Técnico" value={campos.tecnico} onChange={(e) => handleCampoChange('tecnico', e.target.value)} placeholder="Nome do técnico..." required />
-        <SelectDinamico label="Idioma do relatório" value={campos.idioma} onChange={(e) => handleCampoChange('idioma', e.target.value)} opcoes={IDIOMAS} />
         <InputDinamico label="Localização" value={campos.localizacao} onChange={(e) => handleCampoChange('localizacao', e.target.value)} placeholder="Nome da Cidade" />
         <InputDinamico label="Serviço" value={campos.servico} onChange={(e) => handleCampoChange('servico', e.target.value)} placeholder="Descreva o titulo do serviço..." required />
         <InputDinamico label="Escopo do Serviço Contratado" value={campos.escopo} onChange={(e) => handleCampoChange('escopo', e.target.value)} placeholder="Digite o escopo detalhado..." tipo="textarea" required />

@@ -17,8 +17,6 @@
  * @property {string} cliente
  * @property {string} projeto
  * @property {string} numero          - contagem do técnico; vazio nos anteriores a este campo
- * @property {string} so              - Sales Order
- * @property {string} idioma          - código de constants/idiomas
  * @property {string} tecnico
  * @property {string} po
  * @property {string} task
