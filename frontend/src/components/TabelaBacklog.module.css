@@ -144,20 +144,12 @@
   stroke-linejoin: round;
 }
 
-.botaoColuna:hover .seta {
-  vertical-align: -0.15em;
-}
-
-.funil {
+.botaoColuna:hover .funil {
   stroke: #475569;
 }
 
 .filtrada .funil,
-.filtrada:hover .seta {
-  vertical-align: -0.15em;
-}
-
-.funil {
+.filtrada:hover .funil {
   fill: #1d4ed8;
   stroke: #1d4ed8;
 }

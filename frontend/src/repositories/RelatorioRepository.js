@@ -16,12 +16,14 @@
  * @property {string} autorEmail      - e-mail do dono (preenchido pelo banco)
  * @property {string} cliente
  * @property {string} projeto
+ * @property {string} numero          - contagem do técnico; vazio nos anteriores a este campo
  * @property {string} tecnico
  * @property {string} po
  * @property {string} task
  * @property {string} dataInicio      - DD/MM/AAAA
  * @property {string} dataFim         - DD/MM/AAAA
  * @property {StatusRelatorio} status
+ * @property {Date} criadoEm
  * @property {Date} atualizadoEm
  *
  * @typedef {object} Relatorio

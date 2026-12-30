@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react';
+import AdicionarAoBacklog from './AdicionarAoBacklog';
 import BarraBacklog from './BarraBacklog';
 import ColunasExcluidas from './ColunasExcluidas';
-import NovaLinhaBacklog from './NovaLinhaBacklog';
 import TabelaBacklog from './TabelaBacklog';
 import TotaisBacklog from './TotaisBacklog';
-import { COLUNAS_EDITAVEIS } from '../constants/backlog';
 import { useFiltrosBacklog } from '../hooks/useFiltrosBacklog';
 import base from '../pages/ListaRelatorios.module.css';
 import botoes from '../pages/SolicitacoesAcesso.module.css';
@@ -39,13 +38,16 @@ function VisaoCompletaBacklog({ backlog, colunas }) {
     colunas.ocultar(chave);
   };
 
-  const handleAdicionar = async (valores) => {
+  const handleAdicionar = async (linhas) => {
     setAviso(null);
-    const nova = await backlog.adicionar(valores);
-    if (!nova) return;
+    const novas = await backlog.adicionar(linhas);
+    if (!novas) return;
     setAdicionando(false);
-    filtro.limpar(); // um filtro ativo poderia esconder a linha recém-criada
-    setAviso({ texto: `Linha da SO ${nova.so} adicionada.`, linhaId: nova.id });
+    filtro.limpar(); // um filtro ativo poderia esconder as linhas recém-criadas
+    setAviso({
+      texto: novas.length === 1 ? `Linha da SO ${novas[0].so} adicionada.` : `${novas.length} linhas adicionadas.`,
+      linhaId: novas[0].id,
+    });
   };
 
   const handleRemover = async () => {
@@ -63,8 +65,8 @@ function VisaoCompletaBacklog({ backlog, colunas }) {
       {aviso && <p className={botoes.aviso} role="status">{aviso.texto}</p>}
 
       {adicionando && (
-        <NovaLinhaBacklog
-          colunas={COLUNAS_EDITAVEIS}
+        <AdicionarAoBacklog
+          existentes={backlog.linhas}
           ocultas={colunas.ocultas}
           enviando={backlog.enviando}
           onAdicionar={handleAdicionar}

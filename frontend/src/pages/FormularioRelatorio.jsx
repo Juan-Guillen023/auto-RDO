@@ -135,6 +135,7 @@ function FormularioRelatorio({ relatorio, repositorio, pdfRepository, onSalvo, o
           onSalvar={persistencia.salvar}
         />
 
+        <InputDinamico label="Nº do relatório" value={campos.numero} onChange={(e) => handleCampoChange('numero', e.target.value)} placeholder="Contagem de relatórios do técnico..." required />
         <InputDinamico label="Cliente" value={campos.cliente} onChange={(e) => handleCampoChange('cliente', e.target.value)} placeholder="Nome do cliente..." required />
         <InputDinamico label="Projeto" value={campos.projeto} onChange={(e) => handleCampoChange('projeto', e.target.value)} placeholder="Nome do projeto..." required />
         <InputDinamico label="Task" value={campos.task} onChange={(e) => handleCampoChange('task', e.target.value)} placeholder="Número da Task..." />

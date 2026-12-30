@@ -8,9 +8,11 @@ import { useUsuario } from '../contexts/UsuarioContext';
 import { doUsuario, deOutrosUsuarios, doAutor, emailsDosAutores, porCampos, porAssinatura, combinar, separarPorStatus, FILTROS_VAZIOS } from '../utils/filtrosRelatorio';
 import FiltrosRelatorio from '../components/FiltrosRelatorio';
 import AnexosAssinados from '../components/AnexosAssinados';
+import TituloRelatorio from '../components/TituloRelatorio';
 import { EXTENSOES_ACEITAS, ArquivoAssinadoInvalidoError } from '../repositories/SupabaseRdoAssinadoRepository';
 import { formatarIdentificacao, formatarPeriodo } from '../utils/formatacaoRelatorio';
-import { nomeDoArquivo } from '../services/geradores';
+import { nomeDoArquivo } from '../services/nomesDeArquivo';
+import { numerarRelatorios } from '../utils/numeroRelatorio';
 import { baixarBlob } from '../services/rdoService';
 import { CAMINHOS } from '../rotas/caminhos';
 import styles from './ListaRelatorios.module.css';
@@ -85,8 +87,9 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
   // Só um admin recebe relatórios de outros usuários (o RLS decide isso no
   // banco); a tela apenas reage ao que chegou, sem precisar saber quem é admin.
   const ehMeu = doUsuario(usuario.id);
-  const meus = carga.relatorios.filter(ehMeu);
-  const deOutros = carga.relatorios.filter(deOutrosUsuarios(usuario.id));
+  const relatorios = numerarRelatorios(carga.relatorios);
+  const meus = relatorios.filter(ehMeu);
+  const deOutros = relatorios.filter(deOutrosUsuarios(usuario.id));
   const temDeOutros = deOutros.length > 0;
   // As abas são disjuntas: "Todos" = relatórios da equipe, "Meus" = os próprios.
   // Sem relatórios de outros (usuário comum, ou admin após excluir o último),
@@ -132,7 +135,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
     setBaixandoId(relatorio.id);
     setErroAcao(null);
     try {
-      baixarBlob(await pdfRepository.baixar(relatorio.id), nomeDoArquivo('RDO', relatorio));
+      baixarBlob(await pdfRepository.baixar(relatorio.id), nomeDoArquivo('rdo', relatorio));
     } catch (err) {
       console.error('Erro ao baixar PDF arquivado:', err);
       // Relatórios finalizados antes desta funcionalidade não têm PDF arquivado
@@ -357,7 +360,7 @@ function ListaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = n
           {daAba.map((relatorio) => (
             <li key={relatorio.id} className={styles.item}>
               <Link className={styles.itemPrincipal} to={CAMINHOS.relatorio(relatorio.id)}>
-                <span className={styles.itemTitulo}>{relatorio.cliente || 'Sem cliente'}</span>
+                <TituloRelatorio numero={relatorio.numero} cliente={relatorio.cliente} />
                 <span className={styles.itemInfo}><ComIcone icone={HardHat}>{formatarIdentificacao(relatorio)}</ComIcone></span>
                 {!ehMeu(relatorio) && relatorio.autorEmail && (
                   <span className={styles.itemDetalhe}><ComIcone icone={Mail}>{relatorio.autorEmail}</ComIcone></span>

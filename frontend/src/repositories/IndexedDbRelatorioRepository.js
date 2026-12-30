@@ -4,6 +4,9 @@ import { ConflitoDeVersaoError } from './RelatorioRepository';
 const LOJA = 'relatorios';
 const VERSAO_DO_BANCO = 1;
 
+// Registros gravados antes de `criadoEm` existir só têm a data da última alteração
+const criacaoDe = ({ criadoEm, atualizadoEm }) => criadoEm ?? atualizadoEm;
+
 /**
  * Implementação de RelatorioRepository no próprio navegador (modo offline).
  *
@@ -63,7 +66,8 @@ export class IndexedDbRelatorioRepository {
 
     // Sempre maior que a anterior, mesmo com dois salvamentos no mesmo milissegundo
     const atualizadoEm = Math.max(Date.now(), (atual?.atualizadoEm ?? 0) + 1);
-    await tx.store.put({ id, campos, diasDados, status, atualizadoEm, ...(comissionamento && { comissionamento }) });
+    const criadoEm = atual ? criacaoDe(atual) : atualizadoEm;
+    await tx.store.put({ id, campos, diasDados, status, criadoEm, atualizadoEm, ...(comissionamento && { comissionamento }) });
     await tx.done;
 
     this._versoes.set(id, atualizadoEm);
@@ -80,19 +84,22 @@ export class IndexedDbRelatorioRepository {
   }
 
   /** @returns {import('./RelatorioRepository').ResumoRelatorio} */
-  _paraResumo({ id, campos, status, atualizadoEm }) {
+  _paraResumo(registro) {
+    const { id, campos, status, atualizadoEm } = registro;
     return {
       id,
       userId: this.usuario.id,
       autorEmail: this.usuario.email,
       cliente: campos.cliente,
       projeto: campos.projeto,
+      numero: campos.numero ?? '',
       tecnico: campos.tecnico,
       po: campos.po,
       task: campos.task,
       dataInicio: campos.dataInicio,
       dataFim: campos.dataFim,
       status,
+      criadoEm: new Date(criacaoDe(registro)),
       atualizadoEm: new Date(atualizadoEm),
     };
   }

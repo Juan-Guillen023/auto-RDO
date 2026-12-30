@@ -1,4 +1,5 @@
 import { gerarRdoPdf, gerarEmailRdo, gerarTimesheetPdf, baixarBlob } from './rdoService';
+import { nomeDoArquivo } from './nomesDeArquivo';
 import { validarAtividades, validarAtividadesTimesheet } from '../utils/diasUtils';
 
 /**
@@ -11,19 +12,6 @@ import { validarAtividades, validarAtividadesTimesheet } from '../utils/diasUtil
  * @property {string} mensagemErro - exibida se `executar` falhar
  */
 
-/**
- * Ex: RDO_ACME_12-03-2026.pdf ou RDO_ACME_10-03-2026_a_14-03-2026.pdf
- * O PDF de um único dia leva a data desse dia, mesmo que o cabeçalho mostre
- * o período inteiro — senão colidiria com o nome do PDF do período.
- */
-export function nomeDoArquivo(prefixo, { cliente, dataInicio, dataFim, dias }) {
-  const nomeCliente = (cliente || 'sem-cliente').trim().replace(/\s+/g, '_');
-  const periodo = dias?.length === 1
-    ? dias[0].data
-    : dataInicio === dataFim ? dataInicio : `${dataInicio}_a_${dataFim}`;
-  return `${prefixo}_${nomeCliente}_${periodo.replaceAll('/', '-')}.pdf`;
-}
-
 /** @type {Record<'pdf' | 'email' | 'timesheet', Gerador>} */
 export const GERADORES = {
   pdf: {
@@ -31,7 +19,7 @@ export const GERADORES = {
     mensagemErro: 'Erro ao gerar o PDF. Verifique o servidor.',
     executar: async (payload) => {
       const blob = await gerarRdoPdf({ ...payload, tipoLayout: 'residencial' });
-      baixarBlob(blob, nomeDoArquivo('RDO', payload));
+      baixarBlob(blob, nomeDoArquivo('rdo', payload));
     },
   },
 
@@ -45,7 +33,7 @@ export const GERADORES = {
     mensagemErro: 'Erro ao gerar o Timesheet. Verifique o servidor.',
     executar: async (payload) => {
       const blob = await gerarTimesheetPdf(payload);
-      baixarBlob(blob, nomeDoArquivo('Timesheet', payload));
+      baixarBlob(blob, nomeDoArquivo('timesheet', payload));
     },
   },
 };

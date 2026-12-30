@@ -133,15 +133,6 @@
   cursor: default;
 }
 
-.itemTitulo {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 600;
-  color: #0f172a;
-}
-
 .itemInfo {
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,4 +1,4 @@
-import { formatarDataBR, parseDataISO } from './datas';
+import { dataBRParaISO, formatarDataBR, parseDataISO } from './datas';
 
 /** O que a pessoa digitou não serve para o tipo da coluna. A mensagem é para ela. */
 export class ValorInvalidoError extends Error {
@@ -19,6 +19,7 @@ export class ValorInvalidoError extends Error {
  *   formatar: (valor: any) => string,
  *   paraCampo: (valor: any) => string,
  *   interpretar: (digitado: string) => any,
+ *   interpretarColado: (texto: string) => any,
  *   comparar: (a: any, b: any) => number,
  * }} TipoDeColuna
  *
@@ -26,6 +27,7 @@ export class ValorInvalidoError extends Error {
  * - formatar:    valor como aparece na célula e na lista do filtro
  * - paraCampo:   valor como começa no campo de edição
  * - interpretar: texto do campo -> valor a gravar; vazio vira null
+ * - interpretarColado: o mesmo, para o texto como a planilha o mostra
  * - comparar:    ordem crescente entre dois valores preenchidos
  */
 
@@ -33,12 +35,15 @@ const ordemAlfabetica = new Intl.Collator('pt-BR', { numeric: true, sensitivity:
 
 const paraTexto = (valor) => (valor == null ? '' : String(valor));
 
+const interpretarTexto = (digitado) => digitado.trim() || null;
+
 /** @type {TipoDeColuna} */
 const texto = {
   campo: 'texto',
   formatar: paraTexto,
   paraCampo: paraTexto,
-  interpretar: (digitado) => digitado.trim() || null,
+  interpretar: interpretarTexto,
+  interpretarColado: interpretarTexto,
   comparar: ordemAlfabetica.compare,
 };
 
@@ -63,8 +68,17 @@ function criarNumero(opcoesDeFormato) {
     formatar: (valor) => (valor == null ? '' : formato.format(valor)),
     paraCampo: (valor) => (valor == null ? '' : semMilhar.format(valor)),
     interpretar: interpretarNumero,
+    interpretarColado: interpretarNumero,
     comparar: (a, b) => a - b,
   };
+}
+
+function interpretarData(digitado) {
+  if (!digitado) return null;
+  const dia = parseDataISO(digitado);
+  // Ano pela metade ("0026") ainda é uma data válida para o navegador
+  if (!dia || dia.getFullYear() < 1990) throw new ValorInvalidoError('Digite uma data válida.');
+  return digitado;
 }
 
 /** Datas vão e voltam como AAAA-MM-DD. @type {TipoDeColuna} */
@@ -75,13 +89,8 @@ const data = {
     return dia ? formatarDataBR(dia) : '';
   },
   paraCampo: paraTexto,
-  interpretar: (digitado) => {
-    if (!digitado) return null;
-    const dia = parseDataISO(digitado);
-    // Ano pela metade ("0026") ainda é uma data válida para o navegador
-    if (!dia || dia.getFullYear() < 1990) throw new ValorInvalidoError('Digite uma data válida.');
-    return digitado;
-  },
+  interpretar: interpretarData,
+  interpretarColado: (texto) => interpretarData(dataBRParaISO(texto)),
   comparar: (a, b) => a.localeCompare(b),
 };
 

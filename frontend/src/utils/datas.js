@@ -21,6 +21,19 @@ export function parseDataBR(texto) {
 }
 
 /**
+ * Converte "D/M/AAAA" ou "D/M/AA" em "AAAA-MM-DD". O que não tiver esse
+ * formato volta igual, para quem chamou validar.
+ * @param {string} texto
+ * @returns {string}
+ */
+export function dataBRParaISO(texto) {
+  const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(texto.trim());
+  if (!partes) return texto;
+  const [, dia, mes, ano] = partes;
+  return [ano.padStart(4, '20'), mes.padStart(2, '0'), dia.padStart(2, '0')].join('-');
+}
+
+/**
  * Converte Date em "DD/MM/AAAA".
  * @param {Date} data
  * @returns {string}
@@ -70,4 +83,31 @@ export function gradeDoMes(ano, mes) {
  */
 export function parseDataISO(iso) {
   return iso ? parseDataBR(iso.split('-').reverse().join('/')) : null;
+}
+
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/**
+ * Período por extenso, sem repetir o mês e o ano que as duas datas têm em comum:
+ * "15 jun 2026", "15 - 19 jun 2026", "29 jun - 03 jul 2026" ou
+ * "28 dez 2026 - 02 jan 2027".
+ * @param {string} inicio - DD/MM/AAAA
+ * @param {string} fim    - DD/MM/AAAA
+ * @returns {string} vazio se alguma das datas for inválida
+ */
+export function formatarPeriodoCurto(inicio, fim) {
+  const datas = [parseDataBR(inicio), parseDataBR(fim)];
+  if (datas.includes(null)) return '';
+
+  const [de, ate] = datas.map((data) => ({
+    dia: String(data.getDate()).padStart(2, '0'),
+    mes: MESES_CURTOS[data.getMonth()],
+    ano: data.getFullYear(),
+  }));
+  const completo = `${ate.dia} ${ate.mes} ${ate.ano}`;
+
+  if (inicio === fim) return completo;
+  if (de.ano !== ate.ano) return `${de.dia} ${de.mes} ${de.ano} - ${completo}`;
+  if (de.mes !== ate.mes) return `${de.dia} ${de.mes} - ${completo}`;
+  return `${de.dia} - ${completo}`;
 }

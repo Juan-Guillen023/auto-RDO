@@ -48,6 +48,17 @@ describe('IndexedDbRelatorioRepository', () => {
     expect(await repo.salvar({ id: 'id-do-editor', ...relatorio() })).toBe('id-do-editor');
   });
 
+  test('salvar de novo mantém a data de criação', async () => {
+    const [repo] = criarAbas();
+    const id = await repo.salvar(relatorio());
+    const [{ criadoEm }] = await repo.listar();
+    await repo.salvar({ id, ...relatorio({ task: '2251537' }) });
+
+    const [resumo] = await repo.listar();
+    expect(resumo).toMatchObject({ criadoEm, task: '2251537', numero: '' });
+    expect(resumo.atualizadoEm > criadoEm).toBe(true);
+  });
+
   test('lista resumos, do mais recente para o mais antigo', async () => {
     const [repo] = criarAbas();
     // Relógio fixo: salvos no mesmo milissegundo, os dois empatariam em

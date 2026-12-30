@@ -3,10 +3,11 @@ import { ConflitoDeVersaoError } from './RelatorioRepository';
 
 const TABELA = 'relatorios';
 const SCHEMA_VERSION = 1;
-// Técnico, PO e task são lidos de dentro do jsonb (`dados->campos->>x`) em vez
+// Os campos que não são colunas são lidos de dentro do jsonb (`dados->campos->>x`) em vez
 // de virarem colunas: nenhuma migração, e nenhuma cópia que possa divergir
 const COLUNAS_RESUMO = [
-  'id', 'user_id', 'autor_email', 'cliente', 'projeto', 'data_inicio', 'data_fim', 'status', 'atualizado_em',
+  'id', 'user_id', 'autor_email', 'cliente', 'projeto', 'data_inicio', 'data_fim', 'status', 'criado_em', 'atualizado_em',
+  'numero:dados->campos->>numero',
   'tecnico:dados->campos->>tecnico',
   'po:dados->campos->>po',
   'task:dados->campos->>task',
@@ -215,12 +216,14 @@ function paraResumo(linha) {
     autorEmail: linha.autor_email ?? '',
     cliente: linha.cliente,
     projeto: linha.projeto,
+    numero: linha.numero ?? '',
     tecnico: linha.tecnico ?? '',
     po: linha.po ?? '',
     task: linha.task ?? '',
     dataInicio: linha.data_inicio,
     dataFim: linha.data_fim,
     status: linha.status,
+    criadoEm: new Date(linha.criado_em),
     atualizadoEm: new Date(linha.atualizado_em),
   };
 }

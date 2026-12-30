@@ -1,28 +1,9 @@
 import { useId, useState } from 'react';
 import CampoBacklog from './CampoBacklog';
-import { interpretarCelula } from '../constants/backlog';
-import { ValorInvalidoError } from '../utils/tiposDeColuna';
+import { camposIniciais, interpretarLinha } from '../utils/linhaNova';
 import botoes from '../pages/SolicitacoesAcesso.module.css';
 import formulario from './JobsDoBot.module.css';
 import styles from './NovaLinhaBacklog.module.css';
-
-/**
- * Converte todos os campos, juntando os erros por coluna.
- * @returns {{ valores: Record<string, string | number | null>, erros: Record<string, string> }}
- */
-function interpretarFormulario(colunas, digitados) {
-  const valores = {};
-  const erros = {};
-  for (const coluna of colunas) {
-    try {
-      valores[coluna.chave] = interpretarCelula(coluna, digitados[coluna.chave]);
-    } catch (err) {
-      if (!(err instanceof ValorInvalidoError)) throw err;
-      erros[coluna.chave] = err.message;
-    }
-  }
-  return { valores, erros };
-}
 
 /**
  * Formulário de nova linha, montado a partir das colunas editáveis. As ocultas
@@ -37,14 +18,12 @@ function interpretarFormulario(colunas, digitados) {
  */
 function NovaLinhaBacklog({ colunas, ocultas, enviando, onAdicionar, onCancelar }) {
   const prefixo = useId();
-  const [digitados, setDigitados] = useState(() => (
-    Object.fromEntries(colunas.map(({ chave, padrao }) => [chave, padrao ?? '']))
-  ));
+  const [digitados, setDigitados] = useState(() => camposIniciais(colunas));
   const [erros, setErros] = useState({});
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const resultado = interpretarFormulario(colunas, digitados);
+    const resultado = interpretarLinha(colunas, digitados);
     setErros(resultado.erros);
     if (Object.keys(resultado.erros).length === 0) onAdicionar(resultado.valores);
   };

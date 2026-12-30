@@ -5,8 +5,9 @@ import ComIcone from '../components/ComIcone';
 import { estaFinalizado, porCampos, porAssinatura, combinar, FILTROS_VAZIOS } from '../utils/filtrosRelatorio';
 import FiltrosRelatorio from '../components/FiltrosRelatorio';
 import AnexosAssinados from '../components/AnexosAssinados';
+import TituloRelatorio from '../components/TituloRelatorio';
 import { formatarIdentificacao, formatarPeriodo } from '../utils/formatacaoRelatorio';
-import { nomeDoArquivo } from '../services/geradores';
+import { nomeDoArquivo } from '../services/nomesDeArquivo';
 import { baixarBlob } from '../services/rdoService';
 import { CAMINHOS } from '../rotas/caminhos';
 // Mesma aparência da lista do técnico: os estilos são compartilhados de propósito
@@ -76,7 +77,9 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
     setBaixandoId(relatorio.id);
     setErroDownload(null);
     try {
-      baixarBlob(await pdfRepository.baixar(relatorio.id), nomeDoArquivo('RDO', relatorio));
+      // Sem número calculado: o visualizador não vê os relatórios em andamento,
+      // e contar só os finalizados daria um número errado
+      baixarBlob(await pdfRepository.baixar(relatorio.id), nomeDoArquivo('rdo', relatorio));
     } catch (err) {
       console.error('Erro ao baixar PDF arquivado:', err);
       setErroDownload('Não foi possível baixar o PDF. Se o erro continuar, peça ao técnico para reabrir e finalizar o relatório novamente.');
@@ -133,7 +136,7 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
           {visiveis.map((relatorio) => (
             <li key={relatorio.id} className={styles.item}>
               <div className={styles.itemSomenteLeitura}>
-                <span className={styles.itemTitulo}>{relatorio.cliente || 'Sem cliente'}</span>
+                <TituloRelatorio numero={relatorio.numero} cliente={relatorio.cliente} />
                 <span className={styles.itemInfo}><ComIcone icone={HardHat}>{formatarIdentificacao(relatorio)}</ComIcone></span>
                 <span className={styles.itemDetalhe}><ComIcone icone={CalendarDays}>{formatarPeriodo(relatorio)}</ComIcone></span>
               </div>
