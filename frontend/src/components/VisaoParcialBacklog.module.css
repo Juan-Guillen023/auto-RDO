@@ -1,0 +1,99 @@
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--tom);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.cartao:hover,
+.cartao:focus-visible {
+  border-color: var(--tom);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+}
+
+.cartao[aria-pressed='true'] {
+  border-color: var(--tom);
+  background: color-mix(in srgb, var(--tom) 9%, #ffffff);
+}
+
+/* Mesmos tons das etiquetas da coluna Área */
+.azul { --tom: #3b82f6; }
+.ciano { --tom: #06b6d4; }
+.violeta { --tom: #8b5cf6; }
+.ambar { --tom: #f59e0b; }
+.verde { --tom: #22c55e; }
+.cinza { --tom: #94a3b8; }
+
+.nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.detalhes strong {
+  color: #334155;
+}
+
+.secao {
+  margin-top: 28px;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+  padding-left: 12px;
+  border-left: 4px solid var(--tom);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.topo .valor {
+  font-size: 16px;
+}
+
+.topo .detalhes {
+  margin-top: 0;
+}
+
+.fechar {
+  margin-left: auto;
+}

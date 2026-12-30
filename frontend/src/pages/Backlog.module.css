@@ -1,0 +1,19 @@
+/* Largura toda: são mais de 20 colunas */
+.container {
+  padding: 20px 24px 24px;
+}
+
+.cabecalho {
+  margin-bottom: 16px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.visoes {
+  margin-bottom: 0;
+}

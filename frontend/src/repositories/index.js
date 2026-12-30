@@ -4,6 +4,8 @@ import { SupabaseRelatorioRepository } from './SupabaseRelatorioRepository';
 import { IndexedDbRelatorioRepository } from './IndexedDbRelatorioRepository';
 import { SupabasePdfRepository } from './SupabasePdfRepository';
 import { SupabaseRdoAssinadoRepository } from './SupabaseRdoAssinadoRepository';
+import { SupabaseBacklogRepository } from './SupabaseBacklogRepository';
+import { SupabaseColunasBacklogRepository } from './SupabaseColunasBacklogRepository';
 
 /**
  * Raiz de composição: o ÚNICO lugar do app que sabe qual implementação de
@@ -31,3 +33,17 @@ export const pdfRepository = !MODO_OFFLINE && supabase ? new SupabasePdfReposito
  * @type {import('./SupabaseRdoAssinadoRepository').SupabaseRdoAssinadoRepository | null}
  */
 export const rdoAssinadoRepository = !MODO_OFFLINE && supabase ? new SupabaseRdoAssinadoRepository(supabase) : null;
+
+/**
+ * Backlog de serviços. Só online: a aba é dos administradores, que não existem offline.
+ *
+ * @type {import('./SupabaseBacklogRepository').SupabaseBacklogRepository | null}
+ */
+export const backlogRepository = !MODO_OFFLINE && supabase ? new SupabaseBacklogRepository(supabase) : null;
+
+/**
+ * Colunas excluídas da aba Backlog.
+ *
+ * @type {import('./SupabaseColunasBacklogRepository').SupabaseColunasBacklogRepository | null}
+ */
+export const colunasBacklogRepository = !MODO_OFFLINE && supabase ? new SupabaseColunasBacklogRepository(supabase) : null;
