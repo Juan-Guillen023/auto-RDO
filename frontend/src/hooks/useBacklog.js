@@ -63,12 +63,15 @@ export function useBacklog(repositorio) {
     }
   };
 
-  /** @returns {Promise<LinhaBacklog | null>} null se não gravou */
+  /**
+   * @param {Omit<LinhaBacklog, 'id'>[]} valores
+   * @returns {Promise<LinhaBacklog[] | null>} null se não gravou nenhuma
+   */
   const adicionar = (valores) => enviar(async () => {
-    const nova = await repositorio.adicionar(valores);
-    mudarLinhas((linhas) => [...linhas, nova]);
-    return nova;
-  }, 'Não foi possível adicionar a linha. Tente novamente.');
+    const novas = await repositorio.adicionar(valores);
+    mudarLinhas((linhas) => [...linhas, ...novas]);
+    return novas;
+  }, `Não foi possível adicionar ${valores.length === 1 ? 'a linha' : 'as linhas'}. Tente novamente.`);
 
   /** @param {number[]} ids @returns {Promise<number[] | null>} null se não removeu */
   const excluir = (ids) => enviar(async () => {

@@ -20,7 +20,7 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn(); // o jsdom não tem
   repositorio = {
     listar: vi.fn().mockResolvedValue(LINHAS),
-    adicionar: vi.fn(async (valores) => ({ id: 4, ...valores })),
+    adicionar: vi.fn(async (linhas) => linhas.map((linha, i) => ({ id: 4 + i, ...linha }))),
     alterar: vi.fn().mockResolvedValue(undefined),
     excluir: vi.fn(async (ids) => ids),
   };
@@ -166,11 +166,72 @@ test('adiciona uma linha, exigindo SO e cliente', async () => {
   await digitar(campo('Cliente *'), 'Delta');
   await digitar(campo('Valor (US$)'), '1.500,50');
   await clicar(botao('Adicionar linha'));
-  expect(repositorio.adicionar.mock.calls[0][0]).toMatchObject({
+  expect(repositorio.adicionar.mock.calls[0][0]).toMatchObject([{
     so: '400', cliente: 'Delta', valor_usd: 1500.5, status: 'Agendar', cidade: null,
-  });
+  }]);
   expect(indices()).toHaveLength(4);
   expect(tela.textContent).toContain('Linha da SO 400 adicionada.');
+});
+
+const colar = async (texto) => {
+  const evento = new Event('paste', { bubbles: true, cancelable: true });
+  evento.clipboardData = { getData: () => texto };
+  await act(async () => rotulado('Área de colagem').dispatchEvent(evento));
+};
+const COLADAS = [
+  '400/1.1\t400\tDelta\tSANTOS\tSOUZA, ANA\t $ 9.017,49 \t28/07/2025\t555:1\t4500',
+  '100/1.1\t100\tACME\tGUARUJA\tSOUZA, ANA\t#N/D\t03/09/2026\t556:1\t4501',
+].join('\r\n');
+
+test('cola várias linhas, completa à mão e grava todas juntas', async () => {
+  await clicar(botao('+ Nova linha'));
+  await clicar(botao('Colar da planilha'));
+  await colar(COLADAS);
+  expect(tela.textContent).toContain('1 linha tem um Index que já está no backlog');
+  expect(tela.textContent).toContain('Veio "#N/D" da planilha.');
+
+  await digitar(rotulado('Valor (US$), linha 2'), '10');
+  expect(tela.textContent).not.toContain('Veio "#N/D"');
+  await digitar(rotulado('Área, linha 1'), 'NÍVEL');
+  await digitar(rotulado('Diárias, linha 1'), '3');
+  await clicar(botao('Adicionar 2 linhas'));
+
+  expect(repositorio.adicionar).toHaveBeenCalledExactlyOnceWith([
+    expect.objectContaining({
+      indice: '400/1.1', so: '400', cliente: 'Delta', cidade: 'SANTOS', vendedor: 'SOUZA, ANA', valor_usd: 9017.49,
+      po_recebido_em: '2025-07-28', proposta: '555:1', po_contrato: '4500', area: 'NÍVEL', diarias: 3, status: 'Agendar',
+    }),
+    expect.objectContaining({ so: '100', valor_usd: 10, area: null, status: 'Agendar' }),
+  ]);
+  expect(tela.textContent).toContain('2 linhas adicionadas.');
+  expect(indices()).toHaveLength(5);
+});
+
+test('colagem: não grava com campo inválido, e colar de novo acrescenta', async () => {
+  await clicar(botao('+ Nova linha'));
+  await clicar(botao('Colar da planilha'));
+  await colar('INDEX\tSO\n900/1.1\t900');
+  await clicar(botao('Adicionar 1 linha'));
+  expect(tela.textContent).toContain('Cliente não pode ficar vazio.');
+  expect(repositorio.adicionar).not.toHaveBeenCalled();
+
+  await digitar(rotulado('Cliente, linha 1'), 'Épsilon');
+  await colar(COLADAS);
+  expect(rotulado('Cliente, linha 1').value).toBe('Épsilon');
+  await clicar(rotulado('Remover a linha 3'));
+  await clicar(botao('Adicionar 2 linhas'));
+  expect(repositorio.adicionar.mock.calls[0][0].map(({ so }) => so)).toEqual(['900', '400']);
+});
+
+test('se o banco recusar, as linhas coladas continuam na tela', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  repositorio.adicionar.mockRejectedValue(new Error('RLS'));
+  await clicar(botao('+ Nova linha'));
+  await clicar(botao('Colar da planilha'));
+  await colar(COLADAS);
+  await clicar(botao('Adicionar 2 linhas'));
+  expect(tela.textContent).toContain('Não foi possível adicionar as linhas.');
+  expect(rotulado('SO, linha 1').value).toBe('400');
 });
 
 const textosDoCabecalho = () => (

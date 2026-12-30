@@ -21,6 +21,19 @@ export function parseDataBR(texto) {
 }
 
 /**
+ * Converte "D/M/AAAA" ou "D/M/AA" em "AAAA-MM-DD". O que não tiver esse
+ * formato volta igual, para quem chamou validar.
+ * @param {string} texto
+ * @returns {string}
+ */
+export function dataBRParaISO(texto) {
+  const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(texto.trim());
+  if (!partes) return texto;
+  const [, dia, mes, ano] = partes;
+  return [ano.padStart(4, '20'), mes.padStart(2, '0'), dia.padStart(2, '0')].join('-');
+}
+
+/**
  * Converte Date em "DD/MM/AAAA".
  * @param {Date} data
  * @returns {string}
