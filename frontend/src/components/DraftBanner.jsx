@@ -1,3 +1,4 @@
+import { Save } from 'lucide-react';
 import styles from './DraftBanner.module.css';
 
 /**
@@ -18,7 +19,7 @@ function DraftBanner({ salvoEm, importando, onImportar, onDescartar }) {
   return (
     <div className={styles.banner} role="alert">
       <div className={styles.info}>
-        <span className={styles.icone}>💾</span>
+        <Save className={styles.icone} size={22} aria-hidden="true" />
         <div>
           <p className={styles.titulo}>Rascunho antigo encontrado neste navegador</p>
           <p className={styles.detalhe}>Salvo em {dataFormatada}. Importe para não perdê-lo.</p>

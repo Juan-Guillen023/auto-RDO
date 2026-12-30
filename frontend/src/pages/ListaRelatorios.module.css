@@ -27,6 +27,7 @@
 }
 
 .btnNovo {
+  text-decoration: none;
   padding: 11px 20px;
   border: none;
   border-radius: 8px;
@@ -62,6 +63,12 @@
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.linkVerTodos {
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .vazio {
@@ -106,6 +113,7 @@
 
 /* A área clicável ocupa o espaço todo; status e excluir ficam à direita */
 .itemPrincipal {
+  text-decoration: none;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -166,6 +174,11 @@
 }
 
 .btnExcluir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #64748b;
   flex-shrink: 0;
   width: 34px;
   height: 34px;
@@ -178,6 +191,7 @@
 }
 
 .btnExcluir:hover:not(:disabled) {
+  color: #dc2626;
   background: #fef2f2;
   border-color: #fecaca;
 }
@@ -353,7 +367,6 @@
 
 .anexoRemover {
   padding: 3px 9px 3px 4px;
-  font-size: 14px;
   line-height: 1;
 }
 

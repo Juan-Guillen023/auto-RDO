@@ -70,7 +70,7 @@ test('bot desligado oferece ligar e conecta sozinho depois', async () => {
   expect(tela.textContent).toContain('instalar_safetyapp.bat');
 
   await avancar(3000);
-  expect(botao('▶ Rodar bot').disabled).toBe(false);
+  expect(botao('Rodar bot').disabled).toBe(false);
 });
 
 test('recusa do agente aparece na tela', async () => {
@@ -82,12 +82,12 @@ test('recusa do agente aparece na tela', async () => {
 test('sem job pendente não dá para rodar', async () => {
   servico.lerPlanilha.mockResolvedValue(planilhaCom({ ...PENDENTE, status: 'Preenchido' }));
   await renderizar();
-  expect(botao('▶ Rodar bot').disabled).toBe(true);
+  expect(botao('Rodar bot').disabled).toBe(true);
 });
 
 test('roda, mostra o log e continua a pausa que está na tela', async () => {
   await renderizar();
-  await clicar('▶ Rodar bot');
+  await clicar('Rodar bot');
   expect(servico.iniciar).toHaveBeenCalledOnce();
 
   servico.situacao.mockResolvedValue(ASSINATURA);

@@ -132,6 +132,10 @@
   outline-offset: -2px;
 }
 
+.seta {
+  vertical-align: -0.15em;
+}
+
 .funil {
   flex-shrink: 0;
   fill: none;
@@ -140,12 +144,20 @@
   stroke-linejoin: round;
 }
 
-.botaoColuna:hover .funil {
+.botaoColuna:hover .seta {
+  vertical-align: -0.15em;
+}
+
+.funil {
   stroke: #475569;
 }
 
 .filtrada .funil,
-.filtrada:hover .funil {
+.filtrada:hover .seta {
+  vertical-align: -0.15em;
+}
+
+.funil {
   fill: #1d4ed8;
   stroke: #1d4ed8;
 }
@@ -166,6 +178,9 @@
 }
 
 .btnExcluirColuna {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   width: 22px;
   height: 22px;
@@ -174,9 +189,6 @@
   border-radius: 6px;
   background: #ffffff;
   color: #dc2626;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1;
   cursor: pointer;
 }
 

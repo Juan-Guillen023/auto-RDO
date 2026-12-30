@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
+import { CalendarDays, Download, HardHat } from 'lucide-react';
+import { Link } from 'react-router';
+import ComIcone from '../components/ComIcone';
 import { estaFinalizado, porCampos, porAssinatura, combinar, FILTROS_VAZIOS } from '../utils/filtrosRelatorio';
 import FiltrosRelatorio from '../components/FiltrosRelatorio';
 import AnexosAssinados from '../components/AnexosAssinados';
 import { formatarIdentificacao, formatarPeriodo } from '../utils/formatacaoRelatorio';
 import { nomeDoArquivo } from '../services/geradores';
 import { baixarBlob } from '../services/rdoService';
+import { CAMINHOS } from '../rotas/caminhos';
 // Mesma aparência da lista do técnico: os estilos são compartilhados de propósito
 import styles from './ListaRelatorios.module.css';
 
@@ -14,9 +18,10 @@ import styles from './ListaRelatorios.module.css';
  *   repositorio: Pick<import('../repositories/RelatorioRepository').RelatorioRepository, 'listar'>,
  *   pdfRepository: Pick<import('../repositories/SupabasePdfRepository').SupabasePdfRepository, 'baixar'>,
  *   rdoAssinadoRepository?: Pick<import('../repositories/SupabaseRdoAssinadoRepository').SupabaseRdoAssinadoRepository, 'listar' | 'baixar'> | null,
+ *   apenasId?: string,   - mostra só este relatório (quem abriu o link dele)
  * }} props
  */
-function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = null }) {
+function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository = null, apenasId }) {
   const [carga, setCarga] = useState({ estado: 'carregando', relatorios: [] });
   const [versao, setVersao] = useState(0); // incrementar = buscar a lista de novo
   const [baixandoId, setBaixandoId] = useState(null);
@@ -51,7 +56,8 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
   }, [rdoAssinadoRepository, versao]);
 
   const idsAssinados = new Set(anexos.map((a) => a.relatorioId));
-  const visiveis = carga.relatorios.filter(combinar(porCampos(filtros), porAssinatura(filtros.assinatura, idsAssinados)));
+  const relatorios = apenasId ? carga.relatorios.filter(({ id }) => id === apenasId) : carga.relatorios;
+  const visiveis = relatorios.filter(combinar(porCampos(filtros), porAssinatura(filtros.assinatura, idsAssinados)));
 
   const handleBaixarAssinado = async (anexo) => {
     setAnexoBaixandoId(anexo.id);
@@ -86,6 +92,7 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
           <h1 className={styles.titulo}>Relatórios finalizados</h1>
           <p className={styles.subtitulo}>Consulte os relatórios e baixe o PDF</p>
         </div>
+        {apenasId && <Link className={styles.linkVerTodos} to={CAMINHOS.inicio}>Ver todos os relatórios</Link>}
       </header>
 
       {erroDownload && <p className={styles.erro} role="alert">{erroDownload}</p>}
@@ -101,21 +108,23 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
         </div>
       )}
 
-      {carga.estado === 'pronto' && carga.relatorios.length === 0 && (
-        <p className={styles.vazio}>Nenhum relatório finalizado.</p>
+      {carga.estado === 'pronto' && relatorios.length === 0 && (
+        <p className={styles.vazio}>
+          {apenasId ? 'Este relatório não existe ou ainda não foi finalizado.' : 'Nenhum relatório finalizado.'}
+        </p>
       )}
 
-      {carga.relatorios.length > 0 && (
+      {!apenasId && relatorios.length > 0 && (
         <FiltrosRelatorio
           filtros={filtros}
           onChange={setFiltros}
           encontrados={visiveis.length}
-          total={carga.relatorios.length}
+          total={relatorios.length}
           mostrarAssinatura={Boolean(rdoAssinadoRepository)}
         />
       )}
 
-      {carga.relatorios.length > 0 && visiveis.length === 0 && (
+      {relatorios.length > 0 && visiveis.length === 0 && (
         <p className={styles.vazio}>Nenhum relatório encontrado com esses filtros.</p>
       )}
 
@@ -125,8 +134,8 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
             <li key={relatorio.id} className={styles.item}>
               <div className={styles.itemSomenteLeitura}>
                 <span className={styles.itemTitulo}>{relatorio.cliente || 'Sem cliente'}</span>
-                <span className={styles.itemInfo}>{formatarIdentificacao(relatorio)}</span>
-                <span className={styles.itemDetalhe}>📅 {formatarPeriodo(relatorio)}</span>
+                <span className={styles.itemInfo}><ComIcone icone={HardHat}>{formatarIdentificacao(relatorio)}</ComIcone></span>
+                <span className={styles.itemDetalhe}><ComIcone icone={CalendarDays}>{formatarPeriodo(relatorio)}</ComIcone></span>
               </div>
 
               <button
@@ -136,7 +145,7 @@ function ConsultaRelatorios({ repositorio, pdfRepository, rdoAssinadoRepository 
                 disabled={baixandoId === relatorio.id}
                 aria-label={`Baixar PDF do relatório ${relatorio.cliente || 'sem cliente'}`}
               >
-                {baixandoId === relatorio.id ? '...' : '⬇ PDF'}
+                {baixandoId === relatorio.id ? '...' : <ComIcone icone={Download}>PDF</ComIcone>}
               </button>
 
               <AnexosAssinados

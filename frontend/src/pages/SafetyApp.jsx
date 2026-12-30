@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { ArrowLeft, Play } from 'lucide-react';
+import ComIcone from '../components/ComIcone';
 import { useSafetyApp } from '../hooks/useSafetyApp';
 import { usePlanilhaDoBot } from '../hooks/usePlanilhaDoBot';
 import { LINK_LIGAR } from '../services/safetyAppService';
@@ -27,7 +29,7 @@ function SafetyApp({ servico, onVoltar }) {
           <h1 className={base.titulo}>safetyApp</h1>
           <p className={base.subtitulo}>Preenche o Site Safety com as jobs cadastradas aqui</p>
         </div>
-        <button type="button" className={botoes.btnSecundario} onClick={onVoltar}>← Voltar</button>
+        <button type="button" className={botoes.btnSecundario} onClick={onVoltar}><ComIcone icone={ArrowLeft}>Voltar</ComIcone></button>
       </header>
 
       {bot.conexao === 'conectando' && <p className={base.vazio}>Procurando o bot neste computador...</p>}
@@ -87,7 +89,7 @@ function PainelDoBot({ bot, planilha }) {
               onClick={bot.iniciar}
               disabled={bot.enviando || planilha.enviando || pendentes === 0}
             >
-              ▶ Rodar bot
+              <ComIcone icone={Play}>Rodar bot</ComIcone>
             </button>
           )}
         </div>

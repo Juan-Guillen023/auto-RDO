@@ -26,6 +26,7 @@
 }
 
 .btnSair {
+  text-decoration: none;
   flex-shrink: 0;
   padding: 6px 14px;
   border: 1px solid #cbd5e1;
@@ -58,6 +59,7 @@
 
 .barraAdmin {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;

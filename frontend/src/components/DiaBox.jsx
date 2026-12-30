@@ -1,4 +1,6 @@
 import AtividadeCard from './AtividadeCard';
+import { CalendarDays, FileText, Mail } from 'lucide-react';
+import ComIcone from './ComIcone';
 import styles from './DiaBox.module.css';
 
 /**
@@ -23,7 +25,7 @@ function DiaBox({
   return (
     // data-escopo delimita os campos validados no "PDF do dia" (ver validarCamposDoEscopo)
     <div className={styles.diaBox} data-escopo={dia.data}>
-      <h4 className={styles.titulo}>📅 Dia: {dia.data}</h4>
+      <h4 className={styles.titulo}><ComIcone icone={CalendarDays}>Dia: {dia.data}</ComIcone></h4>
 
       {/* Horários */}
       <div className={styles.horarios}>
@@ -80,11 +82,11 @@ function DiaBox({
       <div className={styles.acoesDia}>
         <span className={styles.acoesLabel}>Relatório deste dia:</span>
         <button type="button" className={styles.btnAcao} onClick={acoes.onGerarPdf} disabled={acoes.ocupado}>
-          {acoes.gerandoPdf ? 'Gerando PDF...' : '📄 PDF do dia'}
+          {acoes.gerandoPdf ? 'Gerando PDF...' : <ComIcone icone={FileText}>PDF do dia</ComIcone>}
         </button>
         {acoes.onGerarEmail && (
           <button type="button" className={styles.btnAcao} onClick={acoes.onGerarEmail} disabled={acoes.ocupado}>
-            {acoes.gerandoEmail ? 'Gerando e-mail...' : '📧 E-mail do dia'}
+            {acoes.gerandoEmail ? 'Gerando e-mail...' : <ComIcone icone={Mail}>E-mail do dia</ComIcone>}
           </button>
         )}
         {acoes.erro && <p className={styles.erroAcao} role="alert">{acoes.erro}</p>}

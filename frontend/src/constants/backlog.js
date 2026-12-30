@@ -28,6 +28,7 @@ const parteFiscal = (parte) => (linha) => calendarioFiscal(linha.data_execucao)?
  *   rotulo: string,
  *   tipo: import('../utils/tiposDeColuna').TipoDeColuna,
  *   largura: number,
+ *   elastica?: boolean,
  *   obrigatoria?: boolean,
  *   sugerir?: boolean,
  *   opcoes?: string[],
@@ -37,6 +38,7 @@ const parteFiscal = (parte) => (linha) => calendarioFiscal(linha.data_execucao)?
  *   calcular?: (linha: LinhaBacklog) => string | number | null,
  * }} Coluna
  *
+ * - elastica: ocupa a sobra quando a tela é mais larga que a tabela; `largura` vira o mínimo
  * - sugerir:  oferece, ao digitar, o que já foi usado na coluna
  * - tons:     cor da etiqueta de cada opção; sem tom, cinza
  * - consolidar: junta os valores (preenchidos) das linhas de uma SO na visão
@@ -95,11 +97,23 @@ export const COLUNAS = [
 
 const colunaDe = (chave) => COLUNAS.find((coluna) => coluna.chave === chave);
 
-/** As únicas colunas da visão parcial. A área vem logo após a SO, para aparecer sem rolar. */
+/**
+ * As únicas colunas da visão parcial, com larguras justas para caber o máximo na
+ * tela. A área vem logo após a SO, para aparecer sem rolar.
+ */
 export const COLUNAS_DA_VISAO_PARCIAL = [
-  'so', 'area', 'cliente', 'vendedor', 'valor_usd', 'descricao', 'po_contrato', 'diarias', 'qtd_tecnicos', 'mob',
-  'status', 'docs_url',
-].map(colunaDe);
+  ['so', 85],
+  ['area', 166],
+  ['cliente', 260],
+  ['vendedor', 185],
+  ['valor_usd', 115],
+  ['descricao', 280],
+  ['po_contrato', 145],
+  ['diarias', 85],
+  ['qtd_tecnicos', 120],
+  ['status', 125],
+  ['docs_url', 125],
+].map(([chave, largura]) => ({ ...colunaDe(chave), largura, elastica: chave === 'descricao' }));
 
 export const COLUNA_AREA = colunaDe('area');
 

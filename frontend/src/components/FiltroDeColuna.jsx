@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import ComIcone from './ComIcone';
 import { contem } from '../utils/filtrosBacklog';
 import botoes from '../pages/SolicitacoesAcesso.module.css';
 import base from '../pages/ListaRelatorios.module.css';
@@ -7,6 +9,11 @@ import styles from './FiltroDeColuna.module.css';
 const LARGURA = 290;
 const ALTURA_MAXIMA = 440;
 const MARGEM = 8;
+
+const ORDENS = [
+  { direcao: 'asc', rotulo: 'Crescente', icone: ArrowUp },
+  { direcao: 'desc', rotulo: 'Decrescente', icone: ArrowDown },
+];
 
 /**
  * Menu de uma coluna, como o do Excel: ordenar, buscar e marcar os valores.
@@ -69,7 +76,7 @@ function FiltroDeColuna({ coluna, opcoes, aceitos, ordem, ancora, onOrdenar, onF
   return (
     <form ref={menu} className={styles.menu} style={posicao} aria-label={`Filtro de ${coluna.rotulo}`} onSubmit={handleAplicar}>
       <div className={styles.ordem}>
-        {[['asc', '↑ Crescente'], ['desc', '↓ Decrescente']].map(([direcao, rotulo]) => (
+        {ORDENS.map(({ direcao, rotulo, icone }) => (
           <button
             key={direcao}
             type="button"
@@ -77,7 +84,7 @@ function FiltroDeColuna({ coluna, opcoes, aceitos, ordem, ancora, onOrdenar, onF
             aria-pressed={ordem?.chave === coluna.chave && ordem.direcao === direcao}
             onClick={() => handleOrdenar(direcao)}
           >
-            {rotulo}
+            <ComIcone icone={icone}>{rotulo}</ComIcone>
           </button>
         ))}
       </div>

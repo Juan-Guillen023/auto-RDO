@@ -1,6 +1,8 @@
+import { BadgeCheck, FileText, Mail, Paperclip, X } from 'lucide-react';
+import ComIcone from './ComIcone';
 import styles from '../pages/ListaRelatorios.module.css';
 
-const ICONE = { pdf: '📄', email: '✉️' };
+const ICONES = { pdf: FileText, email: Mail };
 
 const formatarEnvio = (anexo) => {
   const quando = anexo.enviadoEm.toLocaleString('pt-BR', {
@@ -24,7 +26,7 @@ function AnexosAssinados({ anexos, ocupadoId, onBaixar, onRemover }) {
 
   return (
     <div className={styles.anexos} aria-label="RDO assinado">
-      <span className={styles.anexosRotulo}>✔ Assinado:</span>
+      <span className={styles.anexosRotulo}><ComIcone icone={BadgeCheck}>Assinado:</ComIcone></span>
       {anexos.map((anexo) => (
         <span key={anexo.id} className={styles.anexo}>
           <button
@@ -35,7 +37,9 @@ function AnexosAssinados({ anexos, ocupadoId, onBaixar, onRemover }) {
             title={formatarEnvio(anexo)}
             aria-label={`Baixar ${anexo.nomeOriginal}`}
           >
-            {ocupadoId === anexo.id ? '...' : `${ICONE[anexo.tipo] ?? '📎'} ${anexo.nomeOriginal}`}
+            {ocupadoId === anexo.id
+              ? '...'
+              : <ComIcone icone={ICONES[anexo.tipo] ?? Paperclip}>{anexo.nomeOriginal}</ComIcone>}
           </button>
           {onRemover && (
             <button
@@ -45,7 +49,7 @@ function AnexosAssinados({ anexos, ocupadoId, onBaixar, onRemover }) {
               disabled={ocupadoId === anexo.id}
               aria-label={`Remover ${anexo.nomeOriginal}`}
             >
-              ×
+              <X size={12} aria-hidden="true" />
             </button>
           )}
         </span>

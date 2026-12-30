@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { mascaraData } from '../utils/mascaras';
 import { parseDataBR, formatarDataBR, mesmoDia, gradeDoMes } from '../utils/datas';
+import { CalendarDays, ChevronDown, ChevronUp } from 'lucide-react';
 import styles from './DatePicker.module.css';
 
 const MESES = [
@@ -87,7 +88,7 @@ function DatePicker({ label, value, onChange, minDate, required }) {
           onClick={() => (aberto ? setAberto(false) : abrir())}
           aria-label="Abrir calendário"
         >
-          <IconeCalendario />
+          <CalendarDays size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -98,8 +99,8 @@ function DatePicker({ label, value, onChange, minDate, required }) {
               {MESES[mesVisivel.mes]} {mesVisivel.ano}
             </span>
             <div className={styles.navegacao}>
-              <button type="button" onClick={() => navegarMes(-1)} aria-label="Mês anterior">▲</button>
-              <button type="button" onClick={() => navegarMes(1)} aria-label="Próximo mês">▼</button>
+              <button type="button" onClick={() => navegarMes(-1)} aria-label="Mês anterior"><ChevronUp size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => navegarMes(1)} aria-label="Próximo mês"><ChevronDown size={16} aria-hidden="true" /></button>
             </div>
           </div>
 
@@ -149,15 +150,6 @@ function DatePicker({ label, value, onChange, minDate, required }) {
 function mesInicial(value, minDate) {
   const base = parseDataBR(value) || parseDataBR(minDate) || new Date();
   return { ano: base.getFullYear(), mes: base.getMonth() };
-}
-
-function IconeCalendario() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-      <rect x="2" y="3" width="12" height="11" rx="1.5" />
-      <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 export default DatePicker;

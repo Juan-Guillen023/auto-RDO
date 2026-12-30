@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const { criarApp } = require('../app');
 
@@ -27,6 +28,13 @@ function criarAppLocal({ pastaFrontend }) {
 
   // Antes da API: em "/", entrega o index.html, e não o texto de status da API
   raiz.use(express.static(pastaFrontend));
+
+  // Endereço de uma tela (/relatorios/...) não é um arquivo: quem o resolve é o
+  // React Router. Só páginas pedidas pelo navegador; a API e arquivos ausentes seguem.
+  raiz.get(/^\/(?!api\/|assets\/)/, (req, res, next) => {
+    if (!req.accepts('html')) return next();
+    res.sendFile(path.join(pastaFrontend, 'index.html'));
+  });
 
   raiz.use(criarApp({
     verificarToken: async () => USUARIO_LOCAL,

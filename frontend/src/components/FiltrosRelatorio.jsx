@@ -1,3 +1,5 @@
+import { X } from 'lucide-react';
+import ComIcone from './ComIcone';
 import { FILTROS_VAZIOS, temFiltroAtivo } from '../utils/filtrosRelatorio';
 import styles from './FiltrosRelatorio.module.css';
 
@@ -62,7 +64,7 @@ function FiltrosRelatorio({ filtros, onChange, encontrados, total, mostrarAssina
         </span>
         {ativo && (
           <button type="button" className={styles.limpar} onClick={() => onChange(FILTROS_VAZIOS)}>
-            ✕ Limpar filtros
+            <ComIcone icone={X}>Limpar filtros</ComIcone>
           </button>
         )}
       </div>

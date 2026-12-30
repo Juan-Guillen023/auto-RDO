@@ -1,4 +1,5 @@
 import { memo, useCallback, useState } from 'react';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import CelulaBacklog from './CelulaBacklog';
 import FiltroDeColuna from './FiltroDeColuna';
 import styles from './TabelaBacklog.module.css';
@@ -32,14 +33,20 @@ function TabelaBacklog({
   const editavel = Boolean(onAlterar);
   const todasSelecionadas = visiveis.length > 0 && visiveis.every(({ id }) => selecionadas.has(id));
   const larguraTotal = colunas.reduce((soma, { largura }) => soma + largura, editavel ? LARGURA_SELECAO : 0);
+  const largura = colunas.some(({ elastica }) => elastica)
+    ? { width: '100%', minWidth: larguraTotal }
+    : { width: larguraTotal };
 
   return (
     <>
       <div className={styles.rolagem} onScroll={menu ? fecharMenu : undefined}>
-        <table className={`${styles.tabela} ${editavel ? styles.comSelecao : ''}`} style={{ width: larguraTotal }}>
+        <table className={`${styles.tabela} ${editavel ? styles.comSelecao : ''}`} style={largura}>
           <colgroup>
             {editavel && <col style={{ width: LARGURA_SELECAO }} />}
-            {colunas.map(({ chave, largura }) => <col key={chave} style={{ width: largura }} />)}
+            {/* Sem largura, a coluna fica com o que sobrar das outras */}
+            {colunas.map(({ chave, largura: daColuna, elastica }) => (
+              <col key={chave} style={elastica ? undefined : { width: daColuna }} />
+            ))}
           </colgroup>
           <thead>
             <tr>
@@ -100,11 +107,12 @@ function TabelaBacklog({
   );
 }
 
-const SETAS = { asc: '↑', desc: '↓' };
+const SETAS = { asc: ArrowUp, desc: ArrowDown };
 const ARIA_ORDEM = { asc: 'ascending', desc: 'descending' };
 
 function Cabecalho({ coluna, filtrada, ordem, onAbrir }) {
   const direcao = ordem?.chave === coluna.chave ? ordem.direcao : null;
+  const Seta = SETAS[direcao];
   return (
     <th aria-sort={direcao ? ARIA_ORDEM[direcao] : undefined}>
       <button
@@ -113,7 +121,7 @@ function Cabecalho({ coluna, filtrada, ordem, onAbrir }) {
         aria-label={`Filtrar ${coluna.rotulo}${filtrada ? ' (filtro ativo)' : ''}`}
         onClick={(e) => onAbrir(e.currentTarget.getBoundingClientRect())}
       >
-        <span>{coluna.rotulo} {SETAS[direcao]}</span>
+        <span>{coluna.rotulo} {Seta && <Seta className={styles.seta} size={13} aria-hidden="true" />}</span>
         <svg className={styles.funil} viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
           <path d="M2 3h12L9.5 8.4V13l-3-1.6v-3z" />
         </svg>
@@ -136,7 +144,7 @@ function CabecalhoEmEdicao({ coluna, onExcluir }) {
             title="Excluir coluna"
             onClick={() => onExcluir(coluna.chave)}
           >
-            ×
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

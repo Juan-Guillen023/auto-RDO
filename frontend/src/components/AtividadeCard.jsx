@@ -1,6 +1,16 @@
+import { Camera, Circle, CircleCheck, Clock, OctagonAlert, X } from 'lucide-react';
+import ComIcone from './ComIcone';
 import styles from './AtividadeCard.module.css';
 import RichTextEditor from './RichTextEditor';
 import { STATUS_ATIVIDADE, TIPOS_HORA } from '../constants/atividade';
+
+/** Ícone e cor de cada status; as chaves são os valores de STATUS_ATIVIDADE. */
+const APRESENTACAO_STATUS = {
+  concluido: { Icone: CircleCheck, classe: styles.concluido },
+  em_progresso: { Icone: Clock, classe: styles.emProgresso },
+  pendente: { Icone: Circle, classe: styles.pendente },
+  bloqueio: { Icone: OctagonAlert, classe: styles.bloqueio },
+};
 
 /**
  * Renderiza um item de atividade: número, título, descrição, status e galeria de fotos.
@@ -14,6 +24,9 @@ function AtividadeCard({
   onRemoverImagem,
   onRemover,
 }) {
+  const status = atividade.status || 'concluido';
+  const { Icone: IconeStatus, classe: classeStatus } = APRESENTACAO_STATUS[status] ?? APRESENTACAO_STATUS.pendente;
+
   return (
     <div className={styles.card}>
       <div className={styles.cardRow}>
@@ -45,17 +58,20 @@ function AtividadeCard({
 
           <div className={styles.campoGrupo}>
             <label className={styles.campoLabel}>Status</label>
-            <select
-              className={styles.campoInput}
-              value={atividade.status || 'concluido'}
-              onChange={(e) => onAtividadeChange('status', e.target.value)}
-            >
-              {STATUS_ATIVIDADE.map((opcao) => (
-                <option key={opcao.valor} value={opcao.valor}>
-                  {opcao.label}
-                </option>
-              ))}
-            </select>
+            <div className={styles.campoStatus}>
+              <IconeStatus className={classeStatus} size={18} aria-hidden="true" />
+              <select
+                className={styles.campoInput}
+                value={status}
+                onChange={(e) => onAtividadeChange('status', e.target.value)}
+              >
+                {STATUS_ATIVIDADE.map((opcao) => (
+                  <option key={opcao.valor} value={opcao.valor}>
+                    {opcao.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className={styles.campoGrupo}>
@@ -95,7 +111,7 @@ function AtividadeCard({
             onClick={onRemover}
             aria-label="Remover atividade"
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -103,7 +119,7 @@ function AtividadeCard({
       {/* Upload e galeria de imagens */}
       <div className={styles.galeriaArea}>
         <label className={styles.uploadLabel}>
-          📷 Anexar foto a este item
+          <ComIcone icone={Camera}>Anexar foto a este item</ComIcone>
           <input
             type="file"
             accept="image/*"
@@ -124,7 +140,7 @@ function AtividadeCard({
                   onClick={() => onRemoverImagem(i)}
                   aria-label={`Remover foto ${i + 1}`}
                 >
-                  ✕
+                  <X size={12} strokeWidth={3} aria-hidden="true" />
                 </button>
               </div>
             ))}
