@@ -33,6 +33,16 @@ describe('datas', () => {
     expect(TIPOS.data.interpretar('')).toBeNull();
   });
 
+  test.each([
+    ['28/07/2025', '2025-07-28'], ['3/9/26', '2026-09-03'], ['2026-09-03', '2026-09-03'], ['', null],
+  ])('"%s" colado da planilha vira %s', (texto, valor) => {
+    expect(TIPOS.data.interpretarColado(texto)).toBe(valor);
+  });
+
+  test.each(['31/02/2026', '13/2026', 'amanhã'])('"%s" colado é recusado', (texto) => {
+    expect(() => TIPOS.data.interpretarColado(texto)).toThrow(ValorInvalidoError);
+  });
+
   test('ano pela metade é recusado', () => {
     expect(() => TIPOS.data.interpretar('0026-12-01')).toThrow(ValorInvalidoError);
   });

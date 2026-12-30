@@ -40,13 +40,14 @@ export class SupabaseBacklogRepository {
   }
 
   /**
-   * @param {Omit<LinhaBacklog, 'id'>} valores
-   * @returns {Promise<LinhaBacklog>}
+   * Grava todas em um só comando: ou entram todas, ou nenhuma.
+   * @param {Omit<LinhaBacklog, 'id'>[]} linhas
+   * @returns {Promise<LinhaBacklog[]>} na ordem em que foram cadastradas
    */
-  async adicionar(valores) {
-    const { data, error } = await this.client.from(TABELA_BACKLOG).insert(valores).select(COLUNAS_DO_BANCO).single();
+  async adicionar(linhas) {
+    const { data, error } = await this.client.from(TABELA_BACKLOG).insert(linhas).select(COLUNAS_DO_BANCO);
     if (error) throw error;
-    return data;
+    return data.sort((a, b) => a.id - b.id);
   }
 
   /**

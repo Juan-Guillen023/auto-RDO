@@ -20,13 +20,11 @@ function criarSupabaseFalso({ quantas = 3, semPermissao = false } = {}) {
       }),
     }),
     insert: (valores) => ({
-      select: () => ({
-        single: async () => {
-          const linha = { id: linhas.length + 1, ...valores };
-          linhas.push(linha);
-          return { data: linha, error: null };
-        },
-      }),
+      select: async () => {
+        const novas = valores.map((linha, i) => ({ id: linhas.length + 1 + i, ...linha }));
+        linhas.push(...novas);
+        return { data: novas.toReversed(), error: null }; // o banco não promete a ordem
+      },
     }),
     update: (mudancas) => ({
       eq: (_c, id) => afetar((l) => l.id === id, (alvo) => alvo.forEach((l) => Object.assign(l, mudancas))),
@@ -47,10 +45,10 @@ test.each([[3, 2], [5, 3]])('lista %i linhas de 2 em 2, sem perder nenhuma', asy
 
 test('adiciona, altera e exclui', async () => {
   const repo = new SupabaseBacklogRepository(criarSupabaseFalso().client);
-  expect(await repo.adicionar({ so: '9' })).toMatchObject({ id: 4, so: '9' });
+  expect(await repo.adicionar([{ so: '9' }, { so: '10' }])).toEqual([{ id: 4, so: '9' }, { id: 5, so: '10' }]);
   await repo.alterar(1, { status: 'Executado' });
   expect(await repo.excluir([2, 3])).toEqual([2, 3]);
-  expect(await repo.listar()).toMatchObject([{ id: 1, status: 'Executado' }, { id: 4 }]);
+  expect(await repo.listar()).toMatchObject([{ id: 1, status: 'Executado' }, { id: 4 }, { id: 5 }]);
 });
 
 test('alterar zero linhas (removida ou sem permissão) é erro', async () => {
